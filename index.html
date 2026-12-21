@@ -373,11 +373,20 @@
     gap: 8px;
     margin-bottom: 8px;
   }
-  #piano {
-    position: relative;
-    height: 124px;
+  .piano-scroll {
     width: 100%;
     min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    border-radius: 8px;
+  }
+  #piano {
+    position: relative;
+    height: calc(124px * var(--keyboard-zoom, 1));
+    width: calc(100% * var(--keyboard-zoom, 1));
+    min-width: calc(100% * var(--keyboard-zoom, 1));
     display: flex;
     user-select: none;
     -webkit-user-select: none;
@@ -459,7 +468,6 @@
     .piano-bar { align-items: flex-start; }
     .piano-bar .preset-group { gap: 6px; }
     .piano-bar button { min-height: 38px; }
-    #piano { height: clamp(112px, 29vw, 145px); }
     .wk { font-size: clamp(0.48rem, 1.8vw, 0.65rem); padding-bottom: 5px; }
     .bk { font-size: 0.52rem; }
     .fader-stage { gap: 8px; }
@@ -750,9 +758,15 @@
         <span class="status-pill" id="oct-label">Base: C3</span>
         <button id="oct-up">Oct + (X)</button>
       </div>
+      <div class="preset-group" id="keyboard-size-controls" aria-label="Keyboard size controls">
+        <button type="button" id="key-size-down" aria-label="Make keyboard smaller">−</button>
+        <span class="status-pill" id="key-size-label">Size: 135%</span>
+        <button type="button" id="key-size-up" aria-label="Make keyboard larger">+</button>
+        <button type="button" id="key-size-reset">Fit</button>
+      </div>
       <span style="font-size:0.75rem;color:var(--muted)">QWERTY Keys: A W S E D F T G Y H U J K O L P ;</span>
     </div>
-    <div id="piano"></div>
+    <div class="piano-scroll" id="piano-scroll"><div id="piano"></div></div>
   </div>
 </div>
 <!-- === V10 FIXED PART 1 OF 3 END === -->
@@ -1655,6 +1669,18 @@
   // playing and glissando on iPhone/iPad. elementFromPoint tracks each finger
   // across both white and black keys while pointer capture keeps the gesture alive.
   const pianoEl = document.getElementById('piano');
+  let keyboardZoom = window.matchMedia('(max-width: 700px)').matches ? 1.35 : 1;
+  function setKeyboardZoom(next) {
+    keyboardZoom = Math.max(1, Math.min(2.2, Math.round(next * 100) / 100));
+    pianoEl.style.setProperty('--keyboard-zoom', keyboardZoom);
+    document.getElementById('key-size-label').textContent = `Size: ${Math.round(keyboardZoom * 100)}%`;
+    document.getElementById('key-size-down').disabled = keyboardZoom <= 1;
+    document.getElementById('key-size-up').disabled = keyboardZoom >= 2.2;
+  }
+  document.getElementById('key-size-down').addEventListener('click', () => setKeyboardZoom(keyboardZoom - 0.15));
+  document.getElementById('key-size-up').addEventListener('click', () => setKeyboardZoom(keyboardZoom + 0.15));
+  document.getElementById('key-size-reset').addEventListener('click', () => setKeyboardZoom(1));
+  setKeyboardZoom(keyboardZoom);
   const pianoPointers = new Map(); // pointerId -> currently touched MIDI note
   // Safari may show its Copy/Paste loupe/menu after a long press even when
   // selection is disabled; suppress the native context menu on the keyboard.
