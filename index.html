@@ -1651,10 +1651,11 @@
     document.getElementById('oct-label').textContent = `Base: C${state.baseOctave}`;
   }
 
-  // One pointer owns one glissando gesture. elementFromPoint lets the finger
-  // travel across both white and black keys without ending the gesture.
+  // Each finger owns an independent gesture, allowing true multi-touch
+  // playing and glissando on iPhone/iPad. elementFromPoint tracks each finger
+  // across both white and black keys while pointer capture keeps the gesture alive.
   const pianoEl = document.getElementById('piano');
-  let glissPointerId = null, glissNote = null;
+  const pianoPointers = new Map(); // pointerId -> currently touched MIDI note
   // Safari may show its Copy/Paste loupe/menu after a long press even when
   // selection is disabled; suppress the native context menu on the keyboard.
   pianoEl.addEventListener('contextmenu', e => e.preventDefault());
@@ -1664,37 +1665,41 @@
     const key = el && el.closest ? el.closest('#piano .wk, #piano .bk') : null;
     return key ? Number(key.dataset.m) : null;
   }
-  function moveGlissTo(note) {
-    if (note === glissNote) return;
-    if (glissNote !== null) releaseNote(glissNote);
-    glissNote = note;
-    if (note !== null) pressNote(note);
+  function anotherFingerOn(note, exceptId) {
+    for (const [id, heldNote] of pianoPointers) {
+      if (id !== exceptId && heldNote === note) return true;
+    }
+    return false;
+  }
+  function movePointerTo(pointerId, note) {
+    const previous = pianoPointers.get(pointerId);
+    if (previous === note) return;
+    if (previous !== undefined && previous !== null && !anotherFingerOn(previous, pointerId)) releaseNote(previous);
+    pianoPointers.set(pointerId, note);
+    if (note !== null && !anotherFingerOn(note, pointerId)) pressNote(note);
   }
   pianoEl.addEventListener('pointerdown', e => {
     const note = pianoNoteAt(e.clientX, e.clientY);
     if (note === null) return;
     e.preventDefault();
-    if (glissPointerId !== null && glissPointerId !== e.pointerId) return;
-    glissPointerId = e.pointerId;
     try { pianoEl.setPointerCapture(e.pointerId); } catch (_) {}
-    moveGlissTo(note);
+    movePointerTo(e.pointerId, note);
   });
   pianoEl.addEventListener('pointermove', e => {
-    if (glissPointerId !== e.pointerId) return;
+    if (!pianoPointers.has(e.pointerId)) return;
     e.preventDefault();
-    moveGlissTo(pianoNoteAt(e.clientX, e.clientY));
+    movePointerTo(e.pointerId, pianoNoteAt(e.clientX, e.clientY));
   });
-  function endGliss(e) {
-    if (glissPointerId !== e.pointerId) return;
-    if (glissNote !== null) releaseNote(glissNote);
-    glissNote = null; glissPointerId = null;
+  function endPianoPointer(e) {
+    if (!pianoPointers.has(e.pointerId)) return;
+    const note = pianoPointers.get(e.pointerId);
+    pianoPointers.delete(e.pointerId);
+    if (note !== null && !anotherFingerOn(note, e.pointerId)) releaseNote(note);
     try { if (pianoEl.hasPointerCapture(e.pointerId)) pianoEl.releasePointerCapture(e.pointerId); } catch (_) {}
   }
-  pianoEl.addEventListener('pointerup', endGliss);
-  pianoEl.addEventListener('pointercancel', endGliss);
-  pianoEl.addEventListener('lostpointercapture', e => {
-    if (glissPointerId === e.pointerId) endGliss(e);
-  });
+  pianoEl.addEventListener('pointerup', endPianoPointer);
+  pianoEl.addEventListener('pointercancel', endPianoPointer);
+  pianoEl.addEventListener('lostpointercapture', endPianoPointer);
   const highlightKey = (m, on) => { const el = document.querySelector(`[data-m="${m}"]`); if (el) el.classList.toggle('active', on); };
 
   const downKeys = new Set();
