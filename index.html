@@ -167,9 +167,10 @@
   .grid-engines {
     margin-top: 10px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
     gap: 10px;
   }
+  .grid-engines > *, .fx-grid > *, .mixer-grid > *, .card, .mixer-card { min-width: 0; }
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -321,14 +322,15 @@
   .fx-grid {
     margin-top: 10px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 10px;
   }
   .seq-grid {
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 6px;
     margin-top: 8px;
+    min-width: 0;
   }
   .seq-slot {
     background: var(--panel-alt);
@@ -348,12 +350,13 @@
   .seq-slot strong { font-size: 0.78rem; color: var(--gold-bright); }
 
   .chords-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     margin-top: 8px;
+    min-width: 0;
   }
-  .cbtn { font-size: 0.74rem; padding: 5px 9px; }
+  .cbtn { font-size: 0.74rem; padding: 7px 5px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 
   .piano-wrap {
     margin-top: 10px;
@@ -373,8 +376,14 @@
   #piano {
     position: relative;
     height: 124px;
+    width: 100%;
+    min-width: 0;
     display: flex;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
     border-radius: 8px;
     overflow: hidden;
   }
@@ -391,6 +400,13 @@
     justify-content: center;
     padding-bottom: 6px;
     cursor: pointer;
+  }
+  /* Prevent iOS Safari's long-press text selection / Copy-Paste callout on keys. */
+  #piano, #piano *, #piano .wk, #piano .bk {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent;
   }
   .wk.active { background: linear-gradient(180deg, #fde68a 0%, #7dd3fc 100%); }
   .bk {
@@ -411,6 +427,50 @@
     cursor: pointer;
   }
   .bk.active { background: linear-gradient(180deg, #38bdf8 0%, #6ee7b7 100%); color: #020617; font-weight: 700; }
+
+  /* Mobile and iOS layout: keep every panel inside the viewport. */
+  html { width: 100%; max-width: 100%; overflow-x: hidden; }
+  body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  .wrap { width: 100%; min-width: 0; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  @media (max-width: 700px) {
+    .wrap { padding-top: 8px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+    header { align-items: stretch; padding: 12px; }
+    .title-block h1 { font-size: 1.05rem; line-height: 1.35; }
+    .title-block p { line-height: 1.4; }
+    .toolbar, .preset-group { width: 100%; min-width: 0; }
+    .toolbar > *, .preset-group > * { max-width: 100%; }
+    .toolbar button, .toolbar select { flex: 1 1 auto; min-height: 38px; }
+    .preset-bar { align-items: stretch; padding: 10px; }
+    #preset-select { min-width: 0; flex: 1 1 100%; }
+    .scope-box, .card, .mixer-card, .piano-wrap { padding: 10px; }
+    .scope-meta { align-items: flex-start; flex-direction: column; }
+    #scope { height: 100px; }
+    .grid-engines, .fx-grid { grid-template-columns: minmax(0, 1fr); }
+    .knobs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mixer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-head { align-items: flex-start; flex-wrap: wrap; }
+    .card-head > * { min-width: 0; max-width: 100%; }
+    .card-head .btn-row { flex-wrap: wrap; }
+    .sliders { grid-template-columns: minmax(0, 1fr); }
+    .seq-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .seq-slot { min-height: 52px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+    .seq-slot strong { font-size: 0.72rem; overflow-wrap: anywhere; }
+    .chords-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .piano-bar { align-items: flex-start; }
+    .piano-bar .preset-group { gap: 6px; }
+    .piano-bar button { min-height: 38px; }
+    #piano { height: clamp(112px, 29vw, 145px); }
+    .wk { font-size: clamp(0.48rem, 1.8vw, 0.65rem); padding-bottom: 5px; }
+    .bk { font-size: 0.52rem; }
+    .fader-stage { gap: 8px; }
+  }
+  @media (max-width: 390px) {
+    .mixer-grid { grid-template-columns: minmax(0, 1fr); }
+    .chords-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .toolbar { gap: 5px; }
+    .toolbar button, .toolbar select { font-size: 0.72rem; padding: 7px 6px; }
+    .status-pill { font-size: 0.68rem; }
+  }
 </style>
 </head>
 <body>
@@ -1575,7 +1635,6 @@
     whites.forEach(m => {
       const k = document.createElement('div'); k.className = 'wk'; k.dataset.m = m; k.textContent = m2n(m);
       if (held.has(m)) k.classList.add('active');
-      k.onpointerdown = e => { e.preventDefault(); pressNote(m); }; k.onpointerup = k.onpointerleave = () => releaseNote(m);
       p.appendChild(k);
     });
     let wc = 0;
@@ -1586,12 +1645,56 @@
         const k = document.createElement('div'); k.className = 'bk'; k.dataset.m = m; k.textContent = NOTES[pc];
         if (held.has(m)) k.classList.add('active');
         k.style.left = `${(wc / whites.length) * 100 - 2.05}%`;
-        k.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); pressNote(m); }; k.onpointerup = k.onpointerleave = () => releaseNote(m);
         p.appendChild(k);
       }
     }
     document.getElementById('oct-label').textContent = `Base: C${state.baseOctave}`;
   }
+
+  // One pointer owns one glissando gesture. elementFromPoint lets the finger
+  // travel across both white and black keys without ending the gesture.
+  const pianoEl = document.getElementById('piano');
+  let glissPointerId = null, glissNote = null;
+  // Safari may show its Copy/Paste loupe/menu after a long press even when
+  // selection is disabled; suppress the native context menu on the keyboard.
+  pianoEl.addEventListener('contextmenu', e => e.preventDefault());
+  pianoEl.addEventListener('selectstart', e => e.preventDefault());
+  function pianoNoteAt(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const key = el && el.closest ? el.closest('#piano .wk, #piano .bk') : null;
+    return key ? Number(key.dataset.m) : null;
+  }
+  function moveGlissTo(note) {
+    if (note === glissNote) return;
+    if (glissNote !== null) releaseNote(glissNote);
+    glissNote = note;
+    if (note !== null) pressNote(note);
+  }
+  pianoEl.addEventListener('pointerdown', e => {
+    const note = pianoNoteAt(e.clientX, e.clientY);
+    if (note === null) return;
+    e.preventDefault();
+    if (glissPointerId !== null && glissPointerId !== e.pointerId) return;
+    glissPointerId = e.pointerId;
+    try { pianoEl.setPointerCapture(e.pointerId); } catch (_) {}
+    moveGlissTo(note);
+  });
+  pianoEl.addEventListener('pointermove', e => {
+    if (glissPointerId !== e.pointerId) return;
+    e.preventDefault();
+    moveGlissTo(pianoNoteAt(e.clientX, e.clientY));
+  });
+  function endGliss(e) {
+    if (glissPointerId !== e.pointerId) return;
+    if (glissNote !== null) releaseNote(glissNote);
+    glissNote = null; glissPointerId = null;
+    try { if (pianoEl.hasPointerCapture(e.pointerId)) pianoEl.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+  pianoEl.addEventListener('pointerup', endGliss);
+  pianoEl.addEventListener('pointercancel', endGliss);
+  pianoEl.addEventListener('lostpointercapture', e => {
+    if (glissPointerId === e.pointerId) endGliss(e);
+  });
   const highlightKey = (m, on) => { const el = document.querySelector(`[data-m="${m}"]`); if (el) el.classList.toggle('active', on); };
 
   const downKeys = new Set();
