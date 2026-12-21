@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Winter Solstice 26 Celestial · Hybrid Synth v8</title>
+<style>
+  :root {
+    --bg: #050914;
+    --panel: rgba(13, 22, 42, 0.72);
+    --alt: rgba(22, 36, 66, 0.68);
+    --bdr: rgba(165, 225, 255, 0.24);
+    --bdr-glow: rgba(186, 230, 253, 0.55);
+    --txt: #f0f9ff;
+    --mut: #94b8d8;
+    --acc: #7dd3fc;
+    --ice: #e0f2fe;
+    --gold: #fde68a;
+    --aur: #6ee7b7;
+    --ros: #fda4af;
+    --pur: #d8b4fe;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--txt);
+    font-family: var(--sans);
+    line-height: 1.4;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 55% at 50% -10%, rgba(253, 230, 138, 0.32), transparent 65%),
+      radial-gradient(ellipse 70% 50% at 18% 15%, rgba(110, 231, 183, 0.20), transparent 60%),
+      radial-gradient(ellipse 75% 55% at 82% 20%, rgba(125, 211, 252, 0.26), transparent 62%),
+      radial-gradient(circle at 50% 45%, rgba(216, 180, 254, 0.15), transparent 70%),
+      linear-gradient(180deg, #071026 0%, #091734 45%, #050914 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  #sky-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  header, main { position: relative; z-index: 1; }
+  header {
+    padding: 12px 20px;
+    background: rgba(9, 17, 36, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--bdr);
+    box-shadow: 0 8px 32px rgba(2, 8, 24, 0.55);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.14rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 42%, #fde68a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 0.68rem;
+    font-family: var(--mono);
+    -webkit-text-fill-color: var(--gold);
+    background: rgba(253, 230, 138, 0.16);
+    border: 1px solid rgba(253, 230, 138, 0.5);
+    padding: 2px 9px;
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(253, 230, 138, 0.3);
+  }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pill {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--alt);
+    border: 1px solid var(--bdr);
+    color: var(--ice);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+  .dot.ready { background: var(--aur); box-shadow: 0 0 10px var(--aur); }
+  button, select {
+    font-family: var(--sans);
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--bdr);
+    background: linear-gradient(180deg, rgba(30, 48, 86, 0.78), rgba(16, 27, 52, 0.85));
+    color: var(--txt);
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: all 0.16s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  select option, select optgroup { background: #0c162d; color: #f0f9ff; }
+  button:hover, select:hover {
+    border-color: var(--bdr-glow);
+    box-shadow: 0 0 14px rgba(125, 211, 252, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  button.active {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.35), rgba(14, 116, 144, 0.45));
+    border-color: var(--ice);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(125, 211, 252, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  button.cosmic-btn {
+    background: linear-gradient(135deg, rgba(253, 230, 138, 0.24), rgba(125, 211, 252, 0.24));
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 16px rgba(253, 230, 138, 0.28);
+  }
+  button.cosmic-btn:hover {
+    box-shadow: 0 0 22px rgba(253, 230, 138, 0.5);
+    color: #fff;
+  }
+  button.learn-on { background: rgba(216, 180, 254, 0.28); border-color: var(--pur); color: #faf5ff; animation: pulse 1s infinite; }
+  button.rec.recording { background: rgba(253, 164, 175, 0.28); border-color: var(--ros); color: #fff1f2; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.58; } }
+
+  main { max-width: 1380px; margin: 0 auto; padding: 14px 18px 34px; display: grid; gap: 12px; }
+  .card, .strip {
+    background: var(--panel);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--bdr);
+    border-radius: 14px;
+    box-shadow: 0 12px 34px rgba(2, 6, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .strip { padding: 9px 15px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .card { padding: 13px 16px; }
+  .ch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(186, 230, 253, 0.16);
+  }
+  .ch h2 {
+    margin: 0;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-shadow: 0 0 12px rgba(253, 230, 138, 0.35);
+  }
+  .meta { font-family: var(--mono); font-size: 0.72rem; color: var(--aur); }
+
+  canvas#scope {
+    width: 100%;
+    height: 128px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.14), rgba(4, 9, 22, 0.88));
+    border: 1px solid var(--bdr);
+    border-radius: 10px;
+    display: block;
+  }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+  @media (max-width: 1060px) { .grid-3 { grid-template-columns: 1fr; } }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Rotary Studio Knobs */
+  .knob-rack { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 6px; margin: 4px 0 6px; }
+  .knob-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px 6px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    min-width: 76px;
+    cursor: ns-resize;
+    transition: 0.15s;
+  }
+  .knob-unit:hover { background: rgba(125, 211, 252, 0.07); }
+  .knob-unit.learn-target, .ctrl.learn-target {
+    border-color: var(--pur);
+    background: rgba(216, 180, 254, 0.16);
+    box-shadow: 0 0 12px rgba(216, 180, 254, 0.3);
+  }
+  .knob-cap {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #334e7d, #0f192e 72%, #070d1a 100%);
+    border: 2px solid rgba(186, 230, 253, 0.45);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .knob-svg { position: absolute; inset: -6px; width: 58px; height: 58px; pointer-events: none; }
+  .knob-needle {
+    position: absolute;
+    width: 3px;
+    height: 15px;
+    top: 5px;
+    left: 50%;
+    margin-left: -1.5px;
+    background: var(--gold);
+    border-radius: 2px;
+    transform-origin: 50% 18px;
+    box-shadow: 0 0 8px var(--gold);
+  }
+  .knob-lbl { font-size: 0.69rem; color: var(--ice); margin-top: 6px; font-weight: 600; text-align: center; }
+  .knob-val { font-family: var(--mono); font-size: 0.69rem; color: var(--acc); font-weight: 700; }
+
+  /* Sleek Glowing Sliders */
+  .ctrl { margin-bottom: 7px; padding: 4px 6px; border-radius: 8px; border: 1px solid transparent; }
+  .ctop { display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 4px; color: var(--ice); }
+  .val { font-family: var(--mono); color: var(--gold); font-weight: 700; }
+  .cc-tag { font-family: var(--mono); font-size: 0.64rem; color: var(--pur); margin-left: 4px; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(125, 211, 252, 0.35), rgba(253, 230, 138, 0.35));
+    border: 1px solid rgba(186, 230, 253, 0.25);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff, #7dd3fc 65%, #0284c7 100%);
+    border: 1.5px solid #fff;
+    box-shadow: 0 0 10px rgba(125, 211, 252, 0.85);
+    cursor: pointer;
+  }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pills button { flex: 1; padding: 5px 5px; font-size: 0.72rem; }
+  .subbox, .fx-unit {
+    margin-top: 6px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--alt);
+    border: 1px solid rgba(186, 230, 253, 0.18);
+  }
+  .fx-unit { margin-top: 0; }
+  .fx-title { font-size: 0.72rem; font-weight: 700; color: var(--gold); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+  .seq-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 6px; }
+  @media (max-width: 900px) { .seq-grid { grid-template-columns: repeat(4, 1fr); } }
+  .seq-slot {
+    padding: 7px 4px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    background: var(--alt);
+    border: 1px solid var(--bdr);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .seq-slot.selected { border-color: var(--gold); box-shadow: 0 0 10px rgba(253, 230, 138, 0.35); }
+  .seq-slot.playing { background: rgba(110, 231, 183, 0.25); border-color: var(--aur); color: #fff; box-shadow: 0 0 14px rgba(110, 231, 183, 0.4); }
+  .seq-slot small { display: block; font-size: 0.63rem; color: var(--mut); }
+
+  .chords { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+  @media (max-width: 900px) { .chords { grid-template-columns: repeat(3, 1fr); } }
+  .cbtn { padding: 7px 4px; font-family: var(--mono); font-size: 0.75rem; text-align: center; line-height: 1.25; }
+  .cbtn small { display: block; font-family: var(--sans); font-size: 0.65rem; color: var(--mut); font-weight: 400; }
+
+  .piano {
+    position: relative;
+    height: 118px;
+    display: flex;
+    background: rgba(4, 9, 22, 0.85);
+    border-radius: 9px;
+    padding: 4px;
+    border: 1px solid var(--bdr);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+  .wk {
+    flex: 1;
+    background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 82%, #bae6fd 100%);
+    border: 1px solid #7dd3fc;
+    border-radius: 0 0 6px 6px;
+    margin: 0 1px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 5px;
+    color: #0c4a6e;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wk.active {
+    background: linear-gradient(180deg, #fef08a 0%, #7dd3fc 100%);
+    color: #082f49;
+    box-shadow: 0 0 14px rgba(253, 230, 138, 0.65);
+    transform: translateY(2px);
+  }
+  .bk {
+    position: absolute;
+    width: 4.1%;
+    height: 68px;
+    background: linear-gradient(180deg, #1e3a5f 0%, #091326 88%, #040812 100%);
+    border: 1px solid rgba(186, 230, 253, 0.45);
+    border-radius: 0 0 5px 5px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 4px;
+    color: #bae6fd;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.65);
+  }
+  .bk.active {
+    background: linear-gradient(180deg, #38bdf8, #0369a1);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(125, 211, 252, 0.8);
+    transform: translateY(2px);
+  }
+</style>
+</head>
+<body>
+<canvas id="sky-canvas"></canvas>
+
+<header>
+  <h1>✦ Winter Solstice 26 Celestial <span class="badge">v8 · Dec 21, 2026</span></h1>
+  <div class="bar">
+    <div class="pill"><span class="dot" id="midi-dot"></span><span id="midi-label">MIDI: Checking...</span></div>
+    <select id="midi-dev"><option value="all">All MIDI Inputs</option></select>
+    <button id="cc-learn-btn">MIDI CC Learn</button>
+    <button id="cc-clear-btn">Clear CCs</button>
+    <button id="export-html-btn" style="border-color:var(--gold); color:var(--gold);">Export Patched HTML</button>
+    <button id="save-json">Save JSON</button>
+    <button id="load-json">Load JSON</button>
+    <input type="file" id="json-file" accept=".json,application/json" style="display:none" />
+    <button id="rec-btn" class="rec">● Record WAV</button>
+    <span class="pill" id="rec-timer">00:00.0</span>
+    <button id="hold-btn" class="active">Hold: ON</button>
+    <button id="panic-btn">All Notes Off</button>
+  </div>
+</header>
+
+<main>
+  <div class="strip">
+    <div class="bar">
+      <button id="solstice-bonus-btn" class="cosmic-btn" title="Load Bonus Signature Patch">✦ Solstice 26 Cosmic</button>
+      <span style="font-size:0.75rem; font-weight:700; color:var(--ice); margin-left:4px;">Preset Bank (51):</span>
+      <button id="prev-preset" title="Previous Preset">◀</button>
+      <select id="preset-select" style="min-width:260px; border-color:var(--gold);"></select>
+      <button id="next-preset" title="Next Preset">▶</button>
+      <button id="rand-preset" title="Randomize Preset">🎲 Random</button>
+    </div>
+    <div class="bar" style="min-width:210px;">
+      <span style="font-size:0.76rem; font-weight:600; color:var(--ice);">Master</span>
+      <input type="range" id="master" min="0" max="100" value="74" style="width:105px;" />
+      <span class="val" id="val-master" style="font-size:0.76rem;">74%</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch">
+      <h2>✦ Winter Solstice 26 Live Aurora Spectrum, Formant Choir &amp; FM Overtones</h2>
+      <span class="meta" id="notes-readout">Active Notes: None</span>
+    </div>
+    <canvas id="scope" width="1240" height="128"></canvas>
+  </div>
+
+  <div class="grid-3">
+    <!-- ENGINE A: GABOR FORMANT CHOIR -->
+    <div class="card">
+      <div class="ch">
+        <h2>1. Engine A: Gabor Formant Choir</h2>
+        <span class="meta" id="vowel-readout">Vowel: O (Oh)</span>
+      </div>
+      <div class="pills" id="vbtns" style="margin-bottom:8px;">
+        <button data-v="0">A (Ah)</button>
+        <button data-v="1">E (Eh)</button>
+        <button data-v="2">I (Ee)</button>
+        <button data-v="3" class="active">O (Oh)</button>
+        <button data-v="4">U (Oo)</button>
+      </div>
+      <div class="ctrl" data-param="vowel">
+        <div class="ctop"><span>Vowel Morph (A → U) <span class="cc-tag" id="cc-vowel"></span></span><span class="val" id="val-vowel">2.80</span></div>
+        <input type="range" id="vowel" min="0" max="4" step="0.01" value="2.80" />
+      </div>
+      <div class="knob-rack">
+        <div class="knob-unit" data-param="fshift" data-min="0.65" data-max="1.45" data-step="0.01" data-val="1.04">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">Shift <span class="cc-tag" id="cc-fshift"></span></div>
+          <div class="knob-val" id="val-fshift">1.04×</div>
+        </div>
+        <div class="knob-unit" data-param="fq" data-min="2.5" data-max="18" data-step="0.1" data-val="9.2">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">Res Q <span class="cc-tag" id="cc-fq"></span></div>
+          <div class="knob-val" id="val-fq">9.2</div>
+        </div>
+        <div class="knob-unit" data-param="fmix" data-min="0" data-max="100" data-step="1" data-val="84">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">Choir Mix <span class="cc-tag" id="cc-fmix"></span></div>
+          <div class="knob-val" id="val-fmix">84%</div>
+        </div>
+      </div>
+      <div class="subbox">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:0.71rem; font-weight:700; color:var(--aur);">LFO VOWEL SWEEP</span>
+          <div class="bar">
+            <select id="lfoShape" style="padding:3px 6px; font-size:0.71rem;"><option value="sine">Sine</option><option value="triangle">Triangle</option></select>
+            <button id="lfo-btn" class="active" style="padding:3px 7px; font-size:0.71rem;">ON</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="ctrl" data-param="lfoRate" style="margin:0;">
+            <div class="ctop"><span>Rate <span class="cc-tag" id="cc-lfoRate"></span></span><span class="val" id="val-lfoRate">0.11 Hz</span></div>
+            <input type="range" id="lfoRate" min="0.05" max="4.0" step="0.01" value="0.11" />
+          </div>
+          <div class="ctrl" data-param="lfoDepth" style="margin:0;">
+            <div class="ctop"><span>Depth <span class="cc-tag" id="cc-lfoDepth"></span></span><span class="val" id="val-lfoDepth">1.85</span></div>
+            <input type="range" id="lfoDepth" min="0" max="2.0" step="0.01" value="1.85" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENGINE B: GABOR GRANULAR CLOUD -->
+    <div class="card">
+      <div class="ch">
+        <h2>2. Engine B: Gabor Grain Cloud</h2>
+        <span class="meta" id="grain-readout">σ = 78 ms · 46/s</span>
+      </div>
+      <div class="pills" id="smodes" style="margin-bottom:8px;">
+        <button data-s="unison">Unison</button>
+        <button data-s="octave">+1 Oct Shimmer</button>
+        <button data-s="halo" class="active">5th &amp; Oct Halo</button>
+      </div>
+      <div class="knob-rack">
+        <div class="knob-unit" data-param="gsigma" data-min="8" data-max="115" data-step="1" data-val="78">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">Width σ <span class="cc-tag" id="cc-gsigma"></span></div>
+          <div class="knob-val" id="val-gsigma">78 ms</div>
+        </div>
+        <div class="knob-unit" data-param="gdensity" data-min="4" data-max="55" data-step="1" data-val="46">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">Density <span class="cc-tag" id="cc-gdensity"></span></div>
+          <div class="knob-val" id="val-gdensity">46 /s</div>
+        </div>
+        <div class="knob-unit" data-param="gdetune" data-min="0" data-max="50" data-step="1" data-val="18">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#d8b4fe" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">Scatter <span class="cc-tag" id="cc-gdetune"></span></div>
+          <div class="knob-val" id="val-gdetune">18c</div>
+        </div>
+        <div class="knob-unit" data-param="gmix" data-min="0" data-max="100" data-step="1" data-val="92">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">Grain Mix <span class="cc-tag" id="cc-gmix"></span></div>
+          <div class="knob-val" id="val-gmix">92%</div>
+        </div>
+      </div>
+      <div class="subbox">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:0.71rem; font-weight:700; color:var(--gold);">POLY ARPEGGIATOR</span>
+          <div class="bar">
+            <select id="arpMode" style="padding:3px 5px; font-size:0.71rem;">
+              <option value="up">Up</option>
+              <option value="down">Down</option>
+              <option value="updown" selected>Up/Dn</option>
+              <option value="random">Rand</option>
+            </select>
+            <select id="arpOct" style="padding:3px 5px; font-size:0.71rem;"><option value="1">1 Oct</option><option value="2" selected>2 Oct</option></select>
+            <button id="arp-btn" style="padding:3px 7px; font-size:0.71rem;">OFF</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="ctrl" data-param="arpBpm" style="margin:0;">
+            <div class="ctop"><span>BPM <span class="cc-tag" id="cc-arpBpm"></span></span><span class="val" id="val-arpBpm">108 BPM</span></div>
+            <input type="range" id="arpBpm" min="50" max="220" value="108" />
+          </div>
+          <div class="ctrl" data-param="arpGate" style="margin:0;">
+            <div class="ctop"><span>Gate <span class="cc-tag" id="cc-arpGate"></span></span><span class="val" id="val-arpGate">70%</span></div>
+            <input type="range" id="arpGate" min="15" max="95" value="70" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENGINE C: CELESTIAL FM BELL & HARP PLUCK -->
+    <div class="card">
+      <div class="ch">
+        <h2>3. Engine C: Celestial FM Harp &amp; Bells</h2>
+        <span class="meta" id="fm-readout">Ratio 3× · +1 Oct</span>
+      </div>
+      <div class="pills" id="fm-ratios" style="margin-bottom:8px;">
+        <button data-r="1">1× Warm</button>
+        <button data-r="2">2× Harp</button>
+        <button data-r="3" class="active">3× Bell</button>
+        <button data-r="5">5× Glass</button>
+        <button data-r="7">7× Frost</button>
+      </div>
+      <div class="knob-rack">
+        <div class="knob-unit" data-param="fmIndex" data-min="0" data-max="600" data-step="5" data-val="360">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">FM Index <span class="cc-tag" id="cc-fmIndex"></span></div>
+          <div class="knob-val" id="val-fmIndex">360 Hz</div>
+        </div>
+        <div class="knob-unit" data-param="fmDecay" data-min="0.15" data-max="4.0" data-step="0.05" data-val="2.65">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">Pluck Decay <span class="cc-tag" id="cc-fmDecay"></span></div>
+          <div class="knob-val" id="val-fmDecay">2.65 s</div>
+        </div>
+        <div class="knob-unit" data-param="fmMix" data-min="0" data-max="100" data-step="1" data-val="78">
+          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+          <div class="knob-lbl">FM Layer <span class="cc-tag" id="cc-fmMix"></span></div>
+          <div class="knob-val" id="val-fmMix">78%</div>
+        </div>
+      </div>
+      <div class="subbox">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:0.71rem; font-weight:700; color:var(--pur);">FM OCTAVE &amp; BRIGHTNESS</span>
+          <div class="bar">
+            <select id="fmOct" style="padding:3px 6px; font-size:0.71rem;">
+              <option value="0.5">-1 Oct</option>
+              <option value="1">Unison</option>
+              <option value="2" selected>+1 Oct</option>
+            </select>
+          </div>
+        </div>
+        <div class="ctrl" data-param="fmBright" style="margin:0;">
+          <div class="ctop"><span>Modulator Envelope Snap <span class="cc-tag" id="cc-fmBright"></span></span><span class="val" id="val-fmBright">76%</span></div>
+          <input type="range" id="fmBright" min="10" max="100" value="76" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDIO FX RACK -->
+  <div class="card">
+    <div class="ch">
+      <h2>4. Celestial Studio FX Rack (Stereo Chorus · Ping-Pong Tape Delay · Cathedral Hall Reverb)</h2>
+      <span class="meta">Drag Knobs Vertically · Scroll Wheel · Double-Click to Reset</span>
+    </div>
+    <div class="grid-3">
+      <div class="fx-unit">
+        <div class="fx-title"><span>CHORUS / ENSEMBLE</span><span style="color:var(--mut); font-family:var(--mono);">SHIMMER</span></div>
+        <div class="knob-rack" style="margin:0;">
+          <div class="knob-unit" data-param="chorusRate" data-min="0.1" data-max="5.0" data-step="0.05" data-val="0.95">
+            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+            <div class="knob-lbl">Rate <span class="cc-tag" id="cc-chorusRate"></span></div>
+            <div class="knob-val" id="val-chorusRate">0.95 Hz</div>
+          </div>
+          <div class="knob-unit" data-param="chorusMix" data-min="0" data-max="100" data-step="1" data-val="54">
+            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+            <div class="knob-lbl">Mix <span class="cc-tag" id="cc-chorusMix"></span></div>
+            <div class="knob-val" id="val-chorusMix">54%</div>
+          </div>
+        </div>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-title"><span>STEREO TAPE DELAY</span><span style="color:var(--mut); font-family:var(--mono);">PING-PONG</span></div>
+        <div class="knob-rack" style="margin:0;">
+          <div class="knob-unit" data-param="delayTime" data-min="60" data-max="900" data-step="5" data-val="480">
+            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+            <div class="knob-lbl">Time <span class="cc-tag" id="cc-delayTime"></span></div>
+            <div class="knob-val" id="val-delayTime">480ms</div>
+          </div>
+          <div class="knob-unit" data-param="delayFb" data-min="0" data-max="85" data-step="1" data-val="56">
+            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+            <div class="knob-lbl">Feedback <span class="cc-tag" id="cc-delayFb"></span></div>
+            <div class="knob-val" id="val-delayFb">56%</div>
+          </div>
+          <div class="knob-unit" data-param="delayMix" data-min="0" data-max="100" data-step="1" data-val="44">
+            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+            <div class="knob-lbl">Mix <span class="cc-tag" id="cc-delayMix"></span></div>
+            <div class="knob-val" id="val-delayMix">44%</div>
+          </div>
+        </div>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-title"><span>CATHEDRAL HALL REVERB</span><span style="color:var(--mut); font-family:var(--mono);">2.6s TAIL</span></div>
+        <div class="knob-rack" style="margin:0;">
+          <div class="knob-unit" data-param="reverb" data-min="0" data-max="85" data-step="1" data-val="74">
+            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#d8b4fe" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
+            <div class="knob-lbl">Reverb Wet <span class="cc-tag" id="cc-reverb"></span></div>
+            <div class="knob-val" id="val-reverb">74%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEQUENCER, CHORD PADS & KEYBOARD -->
+  <div class="card">
+    <div class="ch">
+      <h2>5. 8-Step Chord Progression Sequencer &amp; 12 Jazz Voicings (QWERTY: A–L / W–P · Z/X Octave)</h2>
+      <div class="bar">
+        <select id="seqDiv">
+          <option value="4" selected>1 Bar / Step</option>
+          <option value="2">2 Beats / Step</option>
+          <option value="1">1 Beat / Step</option>
+        </select>
+        <button id="seq-play-btn">▶ Play Seq</button>
+        <button id="seq-clear-btn">Clear Step</button>
+        <button id="oct-down">Oct -</button>
+        <span class="pill" id="oct-label">Base: C3</span>
+        <button id="oct-up">Oct +</button>
+      </div>
+    </div>
+    <div class="seq-grid" id="seq-grid" style="margin-bottom:10px;"></div>
+    <div class="chords" id="chord-grid">
+      <button class="cbtn" data-name="Cmaj9" data-n="48,55,62,64,67,71">Cmaj9<small>Lush Open</small></button>
+      <button class="cbtn" data-name="Am9" data-n="45,52,59,60,64,67">Am9<small>Warm Minor</small></button>
+      <button class="cbtn" data-name="Fmaj9" data-n="41,48,55,57,60,64">Fmaj9<small>Floating</small></button>
+      <button class="cbtn" data-name="G13" data-n="43,53,59,62,64,69">G13<small>Jazz Dom</small></button>
+      <button class="cbtn" data-name="Dm11" data-n="50,57,60,64,67,72">Dm11<small>So What / 4ths</small></button>
+      <button class="cbtn" data-name="C6/9" data-n="48,55,60,64,69,74">C6/9<small>Open Fifths</small></button>
+      <button class="cbtn" data-name="C13(#11)" data-n="48,58,64,66,69,74">C13(#11)<small>Lydian Dom</small></button>
+      <button class="cbtn" data-name="G7alt" data-n="43,53,59,63,68,73">G7alt<small>Altered Tension</small></button>
+      <button class="cbtn" data-name="Dm9(b5)" data-n="50,56,60,64,67,71">Dm9(b5)<small>Half-Dim 9</small></button>
+      <button class="cbtn" data-name="Cm(maj9)" data-n="48,55,63,67,71,74">Cm(maj9)<small>Film Noir</small></button>
+      <button class="cbtn" data-name="Fm11" data-n="41,48,53,58,63,68">Fm11<small>Quartal Stack</small></button>
+      <button class="cbtn" data-name="Bbmaj13(#11)" data-n="46,53,58,62,65,70">Bbmaj13(#11)<small>Upper Triad</small></button>
+    </div>
+    <div class="piano" id="piano"></div>
+  </div>
+</main>
+<script id="boot-state" type="application/json">null</script>
+<script>
+(() => {
+  // --- Winter Solstice 26 Celestial Sky & Aurora Backdrop ---
+  const sky = document.getElementById('sky-canvas'), sctx = sky.getContext('2d');
+  let sw = 0, sh = 0;
+  function resizeSky() { sw = sky.width = window.innerWidth; sh = sky.height = window.innerHeight; }
+  window.addEventListener('resize', resizeSky);
+  resizeSky();
+
+  const stars = Array.from({ length: 155 }, () => ({
+    x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 2.1,
+    vy: 0.008 + Math.random() * 0.022, vx: (Math.random() - 0.5) * 0.01,
+    ph: Math.random() * Math.PI * 2, gold: Math.random() < 0.38
+  }));
+
+  function drawSky(t) {
+    sctx.clearRect(0, 0, sw, sh);
+    const gx = sw * 0.5, gy = -sh * 0.06, rad = Math.max(sw, sh) * 0.68;
+    const halo = sctx.createRadialGradient(gx, gy, 10, gx, gy, rad);
+    halo.addColorStop(0, 'rgba(254, 240, 138, 0.25)');
+    halo.addColorStop(0.32, 'rgba(125, 211, 252, 0.12)');
+    halo.addColorStop(0.68, 'rgba(110, 231, 183, 0.06)');
+    halo.addColorStop(1, 'rgba(5, 9, 20, 0)');
+    sctx.fillStyle = halo; sctx.fillRect(0, 0, sw, sh);
+
+    sctx.save(); sctx.beginPath();
+    for (let x = 0; x <= sw; x += 24) {
+      const y = sh * 0.18 + Math.sin(x * 0.0028 + t * 0.00045) * 36 + Math.cos(x * 0.006 - t * 0.0003) * 20;
+      x === 0 ? sctx.moveTo(x, y) : sctx.lineTo(x, y);
+    }
+    sctx.strokeStyle = 'rgba(110, 231, 183, 0.15)'; sctx.lineWidth = 46; sctx.filter = 'blur(18px)'; sctx.stroke(); sctx.restore();
+
+    stars.forEach(st => {
+      st.y += st.vy * 0.016; st.x += st.vx * 0.016 + Math.sin(t * 0.0006 + st.ph) * 0.00012;
+      if (st.y > 1.02) { st.y = -0.02; st.x = Math.random(); }
+      if (st.x > 1.02) st.x = -0.02; if (st.x < -0.02) st.x = 1.02;
+      const px = st.x * sw, py = st.y * sh, tw = 0.45 + 0.55 * Math.sin(t * 0.0022 + st.ph);
+      sctx.beginPath(); sctx.arc(px, py, st.r, 0, Math.PI * 2);
+      sctx.fillStyle = st.gold ? `rgba(253, 230, 138, ${0.38 + tw * 0.55})` : `rgba(224, 242, 254, ${0.32 + tw * 0.55})`;
+      sctx.fill();
+    });
+  }
+
+  // --- Hybrid Synth Constants & Solstice 26 Cosmic Default State ---
+  const VOWELS = [
+    { label: 'A (Ah)', f: [730, 1090, 2440] },
+    { label: 'E (Eh)', f: [530, 1840, 2480] },
+    { label: 'I (Ee)', f: [270, 2290, 3010] },
+    { label: 'O (Oh)', f: [570, 840, 2410] },
+    { label: 'U (Oo)', f: [300, 870, 2240] }
+  ];
+  const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const KMAP = { a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16 };
+
+  const state = {
+    vowel: 2.80, fshift: 1.04, fq: 9.2, fmix: 84,
+    lfoOn: true, lfoShape: 'sine', lfoRate: 0.11, lfoDepth: 1.85,
+    gsigma: 78, gdensity: 46, gdetune: 18, gmix: 92, shimmer: 'halo',
+    fmRatio: 3, fmIndex: 360, fmDecay: 2.65, fmMix: 78, fmOct: 2, fmBright: 76,
+    arpOn: false, arpMode: 'updown', arpOct: 2, arpBpm: 108, arpGate: 70,
+    chorusRate: 0.95, chorusMix: 54,
+    delayTime: 480, delayFb: 56, delayMix: 44,
+    reverb: 74, master: 74, hold: true, baseOctave: 3,
+    seqDiv: 4,
+    seq: [
+      { name: 'Dm11', notes: [50,57,60,64,67,72] },
+      { name: 'G13', notes: [43,53,59,62,64,69] },
+      { name: 'Cmaj9', notes: [48,55,62,64,67,71] },
+      { name: 'Am9', notes: [45,52,59,60,64,67] },
+      { name: 'Dm9(b5)', notes: [50,56,60,64,67,71] },
+      { name: 'G7alt', notes: [43,53,59,63,68,73] },
+      { name: 'Cm(maj9)', notes: [48,55,63,67,71,74] },
+      { name: 'C13(#11)', notes: [48,58,64,66,69,74] }
+    ],
+    ccMap: { 1: 'vowel', 74: 'fshift', 71: 'fq', 91: 'reverb', 93: 'chorusMix' }
+  };
+
+  try {
+    const bootRaw = document.getElementById('boot-state').textContent.trim();
+    if (bootRaw && bootRaw !== 'null') Object.assign(state, JSON.parse(bootRaw));
+  } catch (_) {}
+
+  let ctx = null, masterGain, formantBus, grainBus, fmBus, sumBus, dryBus, wetBus, conv, analyser, filters = [];
+  let chorusLFO, chorusWetGain, delayL, delayR, delayFbL, delayFbR, delayWetGain;
+  let isRec = false, recL = [], recR = [], recT0 = 0, recInt = null;
+  const voices = new Map(), held = new Set();
+  let lfoPhase = 0, lastT = performance.now();
+  let arpStep = 0, arpDir = 1, arpTimer = null;
+  let seqPlaying = false, seqIdx = 0, selectedSlot = 0, seqTimer = null;
+  let ccLearnActive = false, ccTargetParam = null;
+  const scopeSparkles = [];
+
+  const m2f = m => 440 * Math.pow(2, (m - 69) / 12);
+  const m2n = m => `${NOTES[m % 12]}${Math.floor(m / 12) - 1}`;
+
+  function initAudio() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = ctx.createGain();
+    masterGain.gain.value = (state.master / 100) * 0.52;
+
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 4;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+
+    sumBus = ctx.createGain();
+    dryBus = ctx.createGain();
+    wetBus = ctx.createGain();
+
+    // 1. Stereo Chorus
+    const chDelayL = ctx.createDelay(0.1); chDelayL.delayTime.value = 0.018;
+    const chDelayR = ctx.createDelay(0.1); chDelayR.delayTime.value = 0.023;
+    const chDepthL = ctx.createGain(); chDepthL.gain.value = 0.0045;
+    const chDepthR = ctx.createGain(); chDepthR.gain.value = -0.0045;
+    chorusLFO = ctx.createOscillator(); chorusLFO.type = 'sine'; chorusLFO.frequency.value = state.chorusRate;
+    chorusLFO.connect(chDepthL); chorusLFO.connect(chDepthR);
+    chDepthL.connect(chDelayL.delayTime); chDepthR.connect(chDelayR.delayTime);
+    chorusLFO.start();
+
+    const chMerger = ctx.createChannelMerger(2);
+    sumBus.connect(chDelayL); sumBus.connect(chDelayR);
+    chDelayL.connect(chMerger, 0, 0); chDelayR.connect(chMerger, 0, 1);
+    chorusWetGain = ctx.createGain(); chorusWetGain.gain.value = (state.chorusMix / 100) * 0.65;
+    chMerger.connect(chorusWetGain);
+
+    // 2. Ping-Pong Tape Delay
+    const fxIn = ctx.createGain();
+    sumBus.connect(fxIn); chorusWetGain.connect(fxIn);
+
+    delayL = ctx.createDelay(1.5); delayL.delayTime.value = state.delayTime / 1000;
+    delayR = ctx.createDelay(1.5); delayR.delayTime.value = (state.delayTime / 1000) * 0.75;
+    const dTone = ctx.createBiquadFilter(); dTone.type = 'lowpass'; dTone.frequency.value = 2800;
+    delayFbL = ctx.createGain(); delayFbL.gain.value = state.delayFb / 100;
+    delayFbR = ctx.createGain(); delayFbR.gain.value = state.delayFb / 100;
+
+    fxIn.connect(delayL); delayL.connect(dTone); dTone.connect(delayFbL);
+    delayFbL.connect(delayR); delayR.connect(delayFbR); delayFbR.connect(delayL);
+
+    const dMerger = ctx.createChannelMerger(2);
+    delayL.connect(dMerger, 0, 0); delayR.connect(dMerger, 0, 1);
+    delayWetGain = ctx.createGain(); delayWetGain.gain.value = (state.delayMix / 100) * 0.75;
+    dMerger.connect(delayWetGain);
+
+    // 3. Convolution Hall Reverb
+    conv = ctx.createConvolver();
+    const len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.3);
+    }
+    conv.buffer = ir;
+    dryBus.gain.value = 1 - (state.reverb / 100) * 0.4;
+    wetBus.gain.value = state.reverb / 100;
+
+    fxIn.connect(dryBus); delayWetGain.connect(dryBus);
+    fxIn.connect(conv); delayWetGain.connect(conv); conv.connect(wetBus);
+    dryBus.connect(comp); wetBus.connect(comp);
+    comp.connect(masterGain); masterGain.connect(analyser); analyser.connect(ctx.destination);
+
+    // Engine A, B, C Buses
+    formantBus = ctx.createGain(); formantBus.gain.value = state.fmix / 100;
+    [1.0, 0.72, 0.46].forEach((w, i) => {
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = VOWELS[0].f[i]; bp.Q.value = state.fq;
+      const g = ctx.createGain(); g.gain.value = w;
+      formantBus.connect(bp); bp.connect(g); g.connect(sumBus);
+      filters.push(bp);
+    });
+
+    grainBus = ctx.createGain(); grainBus.gain.value = state.gmix / 100;
+    grainBus.connect(sumBus);
+
+    fmBus = ctx.createGain(); fmBus.gain.value = state.fmMix / 100;
+    fmBus.connect(sumBus);
+
+    // Stereo WAV Recorder
+    const recNode = ctx.createScriptProcessor(4096, 2, 2);
+    const mute = ctx.createGain(); mute.gain.value = 0;
+    masterGain.connect(recNode); recNode.connect(mute); mute.connect(ctx.destination);
+    recNode.onaudioprocess = e => {
+      if (!isRec) return;
+      recL.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      recR.push(new Float32Array(e.inputBuffer.getChannelData(1)));
+    };
+
+    setInterval(() => {
+      if (!ctx || voices.size === 0 || state.gmix <= 1) return;
+      const vs = Array.from(voices.values());
+      const prob = state.gdensity / 22;
+      const cnt = Math.floor(prob) + (Math.random() < (prob % 1) ? 1 : 0);
+      for (let i = 0; i < cnt; i++) spawnGrain(vs[Math.floor(Math.random() * vs.length)].freq);
+    }, 45);
+  }
+
+  function spawnGrain(baseFreq) {
+    const now = ctx.currentTime, sig = state.gsigma / 1000, dur = Math.min(0.45, sig * 5.2);
+    const rate = ctx.sampleRate, len = Math.max(64, Math.floor(dur * rate));
+    let mult = 1;
+    if (state.shimmer === 'octave') mult = Math.random() < 0.7 ? 2 : 1;
+    else if (state.shimmer === 'halo') { const r = Math.random(); mult = r < 0.45 ? 2 : (r < 0.8 ? 1.5 : 4); }
+    const freq = baseFreq * mult * Math.pow(2, ((Math.random() * 2 - 1) * state.gdetune) / 1200);
+    const buf = ctx.createBuffer(1, len, rate), d = buf.getChannelData(0), mid = (len - 1) / 2, ss = sig * rate;
+    for (let i = 0; i < len; i++) {
+      const dt = i - mid;
+      d[i] = Math.exp(-(dt * dt) / (2 * ss * ss)) * Math.cos(2 * Math.PI * freq * (dt / rate));
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const pan = ctx.createStereoPanner(); pan.pan.value = Math.random() * 1.6 - 0.8;
+    const g = ctx.createGain(); g.gain.value = 0.14;
+    src.connect(pan); pan.connect(g); g.connect(grainBus); src.start(now);
+
+    if (scopeSparkles.length < 75) {
+      scopeSparkles.push({ x: Math.min(0.98, Math.max(0.02, freq / 4200)), y: 0.25 + Math.random() * 0.55, vy: -0.18 - Math.random() * 0.28, life: 1.0, gold: Math.random() < 0.55 });
+    }
+  }
+
+  function triggerVoice(midi, vel = 0.85, autoReleaseSec = null) {
+    initAudio();
+    if (voices.has(midi)) stopVoice(midi, true);
+    const now = ctx.currentTime, freq = m2f(midi);
+
+    // Engine A: Choir Sawtooth + Sub
+    const vg = ctx.createGain();
+    vg.gain.setValueAtTime(0.0001, now);
+    vg.gain.exponentialRampToValueAtTime(Math.max(0.05, vel * 0.22), now + (autoReleaseSec ? 0.02 : 0.22));
+    const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = freq; o1.detune.value = -8;
+    const o2 = ctx.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = freq; o2.detune.value = 8;
+    const sub = ctx.createOscillator(); sub.type = 'triangle'; sub.frequency.value = freq * 0.5;
+    const sg = ctx.createGain(); sg.gain.value = 0.35;
+    o1.connect(vg); o2.connect(vg); sub.connect(sg); sg.connect(vg); vg.connect(formantBus);
+    o1.start(now); o2.start(now); sub.start(now);
+
+    // Engine C: 2-Operator Celestial FM Bell / Harp Pluck
+    const fmCarrierFreq = freq * state.fmOct;
+    const carrier = ctx.createOscillator(); carrier.type = 'sine'; carrier.frequency.value = fmCarrierFreq;
+    const modOsc = ctx.createOscillator(); modOsc.type = 'sine'; modOsc.frequency.value = fmCarrierFreq * state.fmRatio;
+    const modGain = ctx.createGain();
+    const peakIndex = state.fmIndex * (0.4 + (state.fmBright / 100) * 1.1);
+    const modDecay = Math.max(0.08, state.fmDecay * (1.15 - (state.fmBright / 120)));
+    modGain.gain.setValueAtTime(Math.max(0.01, peakIndex), now);
+    modGain.gain.exponentialRampToValueAtTime(0.01, now + modDecay);
+
+    const fmEnv = ctx.createGain();
+    fmEnv.gain.setValueAtTime(0.0001, now);
+    fmEnv.gain.linearRampToValueAtTime(Math.max(0.05, vel * 0.24), now + 0.008);
+    fmEnv.gain.exponentialRampToValueAtTime(0.0001, now + state.fmDecay + 0.15);
+
+    modOsc.connect(modGain);
+    modGain.connect(carrier.frequency);
+    carrier.connect(fmEnv);
+    fmEnv.connect(fmBus);
+    modOsc.start(now); carrier.start(now);
+    modOsc.stop(now + state.fmDecay + 0.25);
+    carrier.stop(now + state.fmDecay + 0.25);
+
+    voices.set(midi, { freq, vg, oscs: [o1, o2, sub, carrier, modOsc] });
+    updateNotesUI();
+    if (autoReleaseSec) setTimeout(() => stopVoice(midi, false, 0.25), autoReleaseSec * 1000);
+  }
+
+  function stopVoice(midi, fast = false, rel = 1.1) {
+    const v = voices.get(midi);
+    if (!v || !ctx) return;
+    const now = ctx.currentTime, r = fast ? 0.02 : rel;
+    v.vg.gain.cancelScheduledValues(now);
+    v.vg.gain.setValueAtTime(Math.max(0.0001, v.vg.gain.value), now);
+    v.vg.gain.exponentialRampToValueAtTime(0.0001, now + r);
+    v.oscs.forEach(o => { try { o.stop(now + r + 0.03); } catch (_) {} });
+    voices.delete(midi);
+    updateNotesUI();
+  }
+
+  function pressNote(midi, vel = 0.85) { held.add(midi); highlightKey(midi, true); if (!state.arpOn) triggerVoice(midi, vel); else updateNotesUI(); }
+  function releaseNote(midi) { if (!state.hold) { held.delete(midi); highlightKey(midi, false); if (!state.arpOn) stopVoice(midi); else updateNotesUI(); } }
+  function allNotesOff() { held.clear(); document.querySelectorAll('.cbtn, .wk, .bk').forEach(el => el.classList.remove('active')); Array.from(voices.keys()).forEach(m => stopVoice(m, true)); updateNotesUI(); }
+  function updateNotesUI() {
+    const list = state.arpOn ? Array.from(held) : Array.from(voices.keys());
+    document.getElementById('notes-readout').textContent = list.length ? `Active Notes: ${list.sort((a,b)=>a-b).map(m2n).join(', ')}` : 'Active Notes: None';
+  }
+  function playChordArray(notes) { allNotesOff(); notes.forEach(m => pressNote(m, 0.8)); }
+  // --- Parameter & Rotary Knob Binding ---
+  const PARAM_HANDLERS = {
+    vowel: { fmt: v => v.toFixed(2), fn: v => {
+      const i = Math.round(v);
+      document.getElementById('vowel-readout').textContent = `Vowel: ${VOWELS[i].label}`;
+      document.querySelectorAll('#vbtns button').forEach(b => b.classList.toggle('active', +b.dataset.v === i));
+    }},
+    fshift: { fmt: v => `${v.toFixed(2)}×` },
+    fq: { fmt: v => v.toFixed(1), fn: v => filters.forEach(f => f.Q.value = v) },
+    fmix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (formantBus) formantBus.gain.value = v / 100; } },
+    lfoRate: { fmt: v => `${v.toFixed(2)} Hz` },
+    lfoDepth: { fmt: v => v.toFixed(2) },
+    gsigma: { fmt: v => `${Math.round(v)} ms`, fn: () => document.getElementById('grain-readout').textContent = `σ = ${Math.round(state.gsigma)} ms · ${Math.round(state.gdensity)}/s` },
+    gdensity: { fmt: v => `${Math.round(v)} /s`, fn: () => document.getElementById('grain-readout').textContent = `σ = ${Math.round(state.gsigma)} ms · ${Math.round(state.gdensity)}/s` },
+    gdetune: { fmt: v => `${Math.round(v)}c` },
+    gmix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (grainBus) grainBus.gain.value = v / 100; } },
+    fmIndex: { fmt: v => `${Math.round(v)} Hz` },
+    fmDecay: { fmt: v => `${v.toFixed(2)} s` },
+    fmMix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (fmBus) fmBus.gain.value = v / 100; } },
+    fmBright: { fmt: v => `${Math.round(v)}%` },
+    chorusRate: { fmt: v => `${v.toFixed(2)} Hz`, fn: v => { if (chorusLFO) chorusLFO.frequency.value = v; } },
+    chorusMix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (chorusWetGain) chorusWetGain.gain.value = (v / 100) * 0.65; } },
+    delayTime: { fmt: v => `${Math.round(v)}ms`, fn: v => { if (delayL && delayR && ctx) { delayL.delayTime.setTargetAtTime(v / 1000, ctx.currentTime, 0.04); delayR.delayTime.setTargetAtTime((v / 1000) * 0.75, ctx.currentTime, 0.04); } } },
+    delayFb: { fmt: v => `${Math.round(v)}%`, fn: v => { if (delayFbL && delayFbR) { delayFbL.gain.value = v / 100; delayFbR.gain.value = v / 100; } } },
+    delayMix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (delayWetGain) delayWetGain.gain.value = (v / 100) * 0.75; } },
+    reverb: { fmt: v => `${Math.round(v)}%`, fn: v => { if (wetBus) { wetBus.gain.value = v/100; dryBus.gain.value = 1 - (v/100)*0.4; } } },
+    master: { fmt: v => `${Math.round(v)}%`, fn: v => { if (masterGain) masterGain.gain.value = (v/100)*0.52; } },
+    arpBpm: { fmt: v => `${Math.round(v)} BPM`, fn: () => { restartArp(); if (seqPlaying) restartSeq(); } },
+    arpGate: { fmt: v => `${Math.round(v)}%` }
+  };
+
+  function setParam(id, rawVal) {
+    const h = PARAM_HANDLERS[id];
+    if (!h) return;
+    let min = 0, max = 100;
+    const slider = document.getElementById(id);
+    const knob = document.querySelector(`.knob-unit[data-param="${id}"]`);
+    if (slider) { min = parseFloat(slider.min); max = parseFloat(slider.max); }
+    else if (knob) { min = parseFloat(knob.dataset.min); max = parseFloat(knob.dataset.max); }
+    const val = Math.max(min, Math.min(max, rawVal));
+    state[id] = val;
+    if (slider) slider.value = val;
+    const out = document.getElementById(`val-${id}`);
+    if (out) out.textContent = h.fmt(val);
+    if (knob) renderKnobVisual(knob, val, min, max);
+    if (h.fn) h.fn(val);
+  }
+
+  function renderKnobVisual(knob, val, min, max) {
+    const norm = Math.max(0, Math.min(1, (val - min) / (max - min)));
+    const deg = -135 + norm * 270;
+    const needle = knob.querySelector('.knob-needle');
+    if (needle) needle.style.transform = `rotate(${deg}deg)`;
+    const arc = knob.querySelector('.knob-arc');
+    if (arc) {
+      const circ = 2 * Math.PI * 26, sweep = circ * 0.75;
+      arc.style.strokeDasharray = `${sweep * norm} ${circ}`;
+      arc.style.transform = 'rotate(135deg)';
+      arc.style.transformOrigin = '30px 30px';
+    }
+  }
+
+  document.querySelectorAll('input[type="range"]').forEach(el => el.addEventListener('input', () => setParam(el.id, parseFloat(el.value))));
+
+  document.querySelectorAll('.knob-unit').forEach(knob => {
+    const id = knob.dataset.param, min = parseFloat(knob.dataset.min), max = parseFloat(knob.dataset.max);
+    const step = parseFloat(knob.dataset.step) || 0.01, defVal = parseFloat(knob.dataset.val);
+    knob.addEventListener('pointerdown', e => {
+      if (ccLearnActive) {
+        document.querySelectorAll('.ctrl, .knob-unit').forEach(c => c.classList.remove('learn-target'));
+        knob.classList.add('learn-target'); ccTargetParam = id; return;
+      }
+      e.preventDefault(); knob.setPointerCapture(e.pointerId);
+      const startY = e.clientY, startVal = state[id];
+      const onMove = ev => {
+        const snapped = Math.round((startVal + ((startY - ev.clientY) / 130) * (max - min)) / step) * step;
+        setParam(id, Number(snapped.toFixed(4)));
+      };
+      const onUp = () => { knob.removeEventListener('pointermove', onMove); knob.removeEventListener('pointerup', onUp); };
+      knob.addEventListener('pointermove', onMove); knob.addEventListener('pointerup', onUp);
+    });
+    knob.addEventListener('wheel', e => {
+      e.preventDefault();
+      setParam(id, Number((state[id] + (e.deltaY < 0 ? 1 : -1) * Math.max(step, (max - min) * 0.025)).toFixed(4)));
+    }, { passive: false });
+    knob.addEventListener('dblclick', () => setParam(id, defVal));
+  });
+
+  document.querySelectorAll('.ctrl[data-param]').forEach(box => {
+    box.addEventListener('pointerdown', () => {
+      if (!ccLearnActive) return;
+      document.querySelectorAll('.ctrl, .knob-unit').forEach(c => c.classList.remove('learn-target'));
+      box.classList.add('learn-target'); ccTargetParam = box.dataset.param;
+    });
+  });
+
+  // --- 51 Winter Solstice 26 Celestial Presets (Bonus 00 + 50 Bank) ---
+  // Format: [Name, Cat, vowel, fshift, fq, fmix, lfoOn, lfoRate, lfoDepth, gsigma, gdensity, gdetune, gmix, shimmer, fmRatio, fmIndex, fmDecay, fmMix, fmOct, fmBright, chorusMix, delayTime, delayFb, delayMix, reverb, arpOn, arpMode, arpBpm]
+  const P51 = [
+    ["00. ✦ Solstice 26 Cosmic","Solstice 26 Bonus",2.80,1.04,9.2,84,true,0.11,1.85,78,46,18,92,"halo",3,360,2.65,78,2,76,54,480,56,44,74,false,"updown",108],
+
+    ["01. Seraphim Choir & Harp","Choir & Harp",0,1.0,8.5,78,true,0.24,1.6,42,28,14,60,"octave",2,220,1.45,55,1,65,35,360,42,30,48,false,"up",112],
+    ["02. Winter Solstice Cathedral","Choir & Harp",3,0.92,9.5,85,true,0.16,1.2,55,24,10,55,"octave",2,180,2.10,48,1,50,42,420,48,35,68,false,"up",100],
+    ["03. Angelic Sopranos & Lyre","Choir & Harp",1.4,1.18,10.2,82,true,0.32,1.4,38,30,12,62,"halo",2,260,1.65,60,2,72,40,340,40,28,58,false,"up",115],
+    ["04. Gregorian Frost Bass","Choir & Harp",3.8,0.74,7.8,92,true,0.12,0.8,48,16,8,35,"unison",1,140,1.80,45,0.5,40,28,480,45,32,65,false,"up",90],
+    ["05. Ethereal Vocalise Strings","Choir & Harp",0.6,1.04,6.5,75,true,0.28,1.8,64,32,16,58,"octave",1,190,2.40,52,1,55,48,390,44,30,60,false,"up",108],
+    ["06. Starlight Abbey Vespers","Choir & Harp",2.5,0.96,11.0,88,true,0.19,1.5,50,26,11,50,"halo",3,210,1.90,50,1,60,38,450,50,36,70,false,"up",96],
+    ["07. Golden Halo Madrigal","Choir & Harp",0.9,1.10,9.0,80,true,0.35,1.1,36,34,15,65,"halo",2,290,1.30,62,1,75,34,310,38,26,52,false,"up",118],
+    ["08. Velvet Midnight Choir","Choir & Harp",3.4,0.84,6.8,90,true,0.14,1.3,58,20,9,45,"unison",1,120,2.20,40,0.5,35,45,440,42,28,62,false,"up",92],
+    ["09. Cherubim Vowel Glide","Choir & Harp",1.8,1.24,11.5,76,true,0.45,1.9,34,36,18,68,"octave",2,240,1.20,58,2,70,36,290,36,24,50,false,"up",120],
+    ["10. Elysian Sanctuary Pad","Choir & Harp",2.0,1.0,7.2,84,true,0.15,1.7,72,28,14,64,"halo",2,160,2.80,46,1,45,50,500,52,38,72,false,"up",98],
+
+    ["11. Aurora Stardust & Chimes","Bells & Glass",1.8,1.15,6.5,45,true,0.38,1.3,58,44,22,92,"halo",3,380,1.85,78,2,82,50,440,54,45,62,true,"updown",124],
+    ["12. Crystalline Ice Celesta","Bells & Glass",2.2,1.25,12.0,35,true,1.10,0.9,24,38,18,95,"halo",5,420,1.25,85,2,90,45,320,58,50,58,true,"random",140],
+    ["13. Siberian Music Box","Bells & Glass",1.5,1.30,10.5,30,false,0.2,0,18,22,8,55,"octave",3,340,1.10,90,2,88,30,280,46,38,52,true,"up",132],
+    ["14. Frozen Lake Carillon","Bells & Glass",2.8,1.08,13.5,42,true,0.25,1.0,32,35,14,75,"halo",5,480,2.60,82,1,85,40,460,60,44,74,false,"up",105],
+    ["15. Diamond Snowfall Sparkle","Bells & Glass",2.0,1.35,9.0,28,true,0.65,1.4,16,52,26,96,"halo",7,510,0.95,80,2,95,55,300,55,48,64,true,"random",148],
+    ["16. North Star Glockenspiel","Bells & Glass",1.2,1.22,11.2,38,false,0.3,0,22,30,10,68,"octave",3,390,1.40,88,2,86,32,330,44,34,54,true,"up",126],
+    ["17. Glacial Wind Chimes","Bells & Glass",2.6,1.18,14.0,32,true,0.42,1.6,28,48,30,90,"halo",7,450,2.20,76,2,80,58,520,62,52,70,false,"random",110],
+    ["18. Venetian Glass Harmonica","Bells & Glass",2.1,1.12,15.5,52,true,0.22,1.1,68,40,12,82,"octave",5,280,2.90,74,1,62,46,410,50,40,68,false,"up",100],
+    ["19. Midnight Tower Bells","Bells & Glass",3.2,0.88,12.8,48,true,0.18,0.7,40,26,16,62,"halo",3,540,3.40,86,0.5,78,36,550,58,46,76,false,"up",88],
+    ["20. Prism Tear Drops","Bells & Glass",1.6,1.28,10.0,40,true,0.55,1.2,20,42,20,88,"octave",5,360,1.15,84,2,92,44,270,52,42,56,true,"down",136],
+
+    ["21. Borealis Horizon Cloud","Ambient Clouds",2.4,0.95,5.8,68,true,0.09,1.8,95,46,24,94,"halo",1,150,3.50,42,1,38,62,620,65,52,80,false,"up",84],
+    ["22. Sub-Zero Nebula Drift","Ambient Clouds",3.6,0.78,5.0,74,true,0.07,1.5,105,38,28,88,"octave",1,180,3.80,48,0.5,32,68,680,68,55,82,false,"up",80],
+    ["23. Astral Mist & Choir","Ambient Clouds",1.9,1.02,6.2,72,true,0.11,1.9,88,50,20,96,"halo",2,200,3.20,45,1,44,60,580,60,48,78,false,"up",90],
+    ["24. Polar Twilight Swell","Ambient Clouds",3.0,0.86,6.8,80,true,0.13,1.4,82,34,18,84,"octave",2,170,3.10,50,1,48,54,540,56,44,75,false,"up",86],
+    ["25. Infinite Snowfield Pad","Ambient Clouds",0.8,0.98,5.5,76,true,0.08,1.6,100,42,22,90,"halo",1,130,3.60,38,1,35,64,640,62,50,80,false,"up",82],
+    ["26. Cosmic Ice Cave","Ambient Clouds",3.9,0.72,8.4,70,true,0.10,1.2,90,48,32,92,"halo",5,310,3.40,56,0.5,58,58,720,70,58,84,false,"up",78],
+    ["27. Solar Wind Over Tundra","Ambient Clouds",1.3,1.14,7.0,64,true,0.14,1.9,86,52,26,95,"octave",3,250,2.90,52,2,64,62,560,60,48,76,false,"up",94],
+    ["28. Deep Space Formant Sea","Ambient Clouds",2.7,0.82,6.0,78,true,0.06,1.7,110,40,25,90,"halo",2,190,3.70,44,0.5,40,66,700,66,54,82,false,"up",76],
+    ["29. Halo of the Morning Star","Ambient Clouds",1.1,1.16,7.6,72,true,0.15,1.5,78,44,16,88,"halo",2,230,2.70,58,1,60,52,490,54,42,74,false,"up",98],
+    ["30. Whispering Frost Spirits","Ambient Clouds",2.2,1.20,9.2,62,true,0.22,1.8,74,54,34,96,"halo",7,330,2.50,60,2,72,60,530,64,50,78,false,"up",102],
+
+    ["31. Frostbite Arp Runner","Arp & Pulse",1.0,1.12,9.8,65,true,0.85,1.2,20,32,12,70,"octave",2,350,0.65,78,1,85,35,260,48,38,45,true,"up",138],
+    ["32. Winter Solstice Sequence","Arp & Pulse",0.4,1.05,8.8,72,true,0.50,1.4,26,28,10,64,"halo",2,310,0.85,75,1,80,38,300,45,35,48,true,"updown",128],
+    ["33. Cyber-Choir Arp 140","Arp & Pulse",1.8,1.22,12.5,78,true,1.60,1.5,16,36,14,72,"octave",3,420,0.55,82,2,90,40,214,52,40,42,true,"up",140],
+    ["34. Crystal Harp Cascader","Arp & Pulse",0.7,1.15,9.0,55,true,0.40,1.1,28,34,12,74,"halo",2,290,1.20,86,1,78,42,330,50,42,56,true,"updown",120],
+    ["35. Midnight Express Pluck","Arp & Pulse",3.1,0.90,10.2,68,true,0.75,1.0,18,26,8,58,"unison",1,380,0.50,84,0.5,88,30,240,44,34,40,true,"up",134],
+    ["36. Starlight Polyrhythm","Arp & Pulse",2.3,1.18,11.0,60,true,1.25,1.3,22,40,16,80,"halo",5,400,0.70,80,2,86,46,280,55,44,54,true,"random",130],
+    ["37. Glacier Pulse Bassline","Arp & Pulse",3.7,0.75,8.5,82,true,0.60,0.9,15,20,6,45,"unison",1,320,0.45,88,0.5,82,25,220,38,28,35,true,"down",126],
+    ["38. Snowstorm Trance Gate","Arp & Pulse",1.5,1.10,11.8,76,true,2.20,1.6,18,44,18,78,"octave",3,440,0.60,76,1,92,48,210,56,45,52,true,"up",142],
+    ["39. Fairy Ring Lullaby","Arp & Pulse",0.9,1.25,9.5,58,true,0.35,1.0,30,30,10,72,"octave",2,260,1.35,82,2,74,40,350,46,36,58,true,"updown",108],
+    ["40. Quantum Ice Lattice","Arp & Pulse",2.5,1.30,13.0,52,true,1.80,1.4,14,48,22,86,"halo",7,490,0.52,85,2,94,44,195,58,46,50,true,"random",146],
+
+    ["41. Cathedral Brass & Organ","Brass & Keys",0.0,0.85,5.5,95,false,0.20,0,18,12,6,20,"unison",1,210,1.60,65,0.5,55,22,260,25,15,38,false,"up",100],
+    ["42. Royal Winter Fanfare","Brass & Keys",0.3,0.95,6.2,92,true,0.18,0.4,24,18,8,35,"octave",1,280,1.40,72,1,68,28,300,32,22,46,false,"up",112],
+    ["43. Baroque Harpsichord Choir","Brass & Keys",1.2,1.12,9.8,68,false,0.25,0,16,22,8,45,"octave",3,390,0.85,88,1,92,26,240,30,20,44,false,"up",116],
+    ["44. Warm FM Rhodes & Oohs","Brass & Keys",3.5,0.88,6.5,74,true,0.22,0.8,36,20,10,42,"unison",1,195,1.95,84,1,62,48,360,38,26,48,false,"up",96],
+    ["45. Nordic Pipe Organ","Brass & Keys",3.0,0.80,7.5,88,true,0.12,0.5,45,24,8,52,"halo",2,240,2.60,70,0.5,58,36,420,42,30,68,false,"up",90],
+    ["46. Velvet Analog Poly-Brass","Brass & Keys",0.5,0.90,5.2,94,true,0.28,0.6,22,16,12,30,"unison",1,230,1.25,60,1,64,38,290,30,20,40,false,"up",108],
+    ["47. Dyno Tines & Angel Dust","Brass & Keys",1.7,1.06,8.0,62,true,0.30,1.0,32,34,14,68,"octave",2,320,1.75,86,1,80,52,380,44,32,54,false,"up",104],
+    ["48. Majesty Horn Section","Brass & Keys",0.2,0.82,5.8,96,false,0.15,0,20,14,6,25,"unison",1,250,1.50,68,0.5,60,24,280,28,18,45,false,"up",100],
+    ["49. Toy Piano in the Snow","Brass & Keys",1.4,1.28,10.5,44,false,0.30,0,18,28,12,62,"octave",5,410,0.90,90,2,88,34,310,40,30,52,false,"up",114],
+    ["50. Grand Finale Celestial Tutti","Brass & Keys",1.0,1.02,8.8,88,true,0.26,1.5,54,42,16,85,"halo",2,340,2.40,82,1,78,50,420,52,40,72,false,"up",120]
+  ];
+
+  function populatePresetSelect() {
+    const sel = document.getElementById('preset-select');
+    sel.innerHTML = '';
+    const groups = {};
+    P51.forEach((p, idx) => {
+      if (!groups[p[1]]) {
+        const og = document.createElement('optgroup');
+        og.label = `✦ ${p[1]}`;
+        sel.appendChild(og);
+        groups[p[1]] = og;
+      }
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = p[0];
+      groups[p[1]].appendChild(opt);
+    });
+  }
+
+  function loadPreset(idx) {
+    const i = ((idx % P51.length) + P51.length) % P51.length;
+    const p = P51[i];
+    document.getElementById('preset-select').value = String(i);
+    Object.assign(state, {
+      vowel: p[2], fshift: p[3], fq: p[4], fmix: p[5],
+      lfoOn: p[6], lfoRate: p[7], lfoDepth: p[8],
+      gsigma: p[9], gdensity: p[10], gdetune: p[11], gmix: p[12], shimmer: p[13],
+      fmRatio: p[14], fmIndex: p[15], fmDecay: p[16], fmMix: p[17], fmOct: p[18], fmBright: p[19],
+      chorusMix: p[20], delayTime: p[21], delayFb: p[22], delayMix: p[23], reverb: p[24],
+      arpOn: p[25], arpMode: p[26], arpBpm: p[27]
+    });
+    applyStateToUI();
+  }
+
+  populatePresetSelect();
+  document.getElementById('solstice-bonus-btn').onclick = () => loadPreset(0);
+  document.getElementById('preset-select').onchange = e => loadPreset(parseInt(e.target.value, 10));
+  document.getElementById('prev-preset').onclick = () => loadPreset(parseInt(document.getElementById('preset-select').value, 10) - 1);
+  document.getElementById('next-preset').onclick = () => loadPreset(parseInt(document.getElementById('preset-select').value, 10) + 1);
+  document.getElementById('rand-preset').onclick = () => loadPreset(Math.floor(Math.random() * P51.length));
+
+  // --- 8-Step Chord Sequencer ---
+  function renderSeq() {
+    const grid = document.getElementById('seq-grid'); grid.innerHTML = '';
+    state.seq.forEach((step, idx) => {
+      const div = document.createElement('div');
+      div.className = 'seq-slot' + (idx === selectedSlot ? ' selected' : '') + (seqPlaying && idx === seqIdx ? ' playing' : '');
+      div.innerHTML = `<small>Step ${idx + 1}</small><strong>${step ? step.name : '—'}</strong>`;
+      div.onclick = () => { selectedSlot = idx; renderSeq(); };
+      grid.appendChild(div);
+    });
+  }
+
+  function restartSeq() {
+    if (seqTimer) clearInterval(seqTimer);
+    if (!seqPlaying) { renderSeq(); return; }
+    const stepMs = (60 / state.arpBpm) * state.seqDiv * 1000;
+    const advance = () => {
+      const slot = state.seq[seqIdx]; renderSeq();
+      if (slot && slot.notes) playChordArray(slot.notes); else allNotesOff();
+      seqIdx = (seqIdx + 1) % 8;
+    };
+    advance(); seqTimer = setInterval(advance, stepMs);
+  }
+
+  document.getElementById('seq-play-btn').onclick = e => {
+    initAudio(); seqPlaying = !seqPlaying;
+    e.target.textContent = seqPlaying ? '■ Stop Seq' : '▶ Play Seq';
+    e.target.classList.toggle('active', seqPlaying);
+    if (seqPlaying) { seqIdx = 0; restartSeq(); } else { clearInterval(seqTimer); allNotesOff(); renderSeq(); }
+  };
+  document.getElementById('seq-clear-btn').onclick = () => { state.seq[selectedSlot] = null; renderSeq(); };
+  document.getElementById('seqDiv').onchange = e => { state.seqDiv = parseInt(e.target.value, 10); if (seqPlaying) restartSeq(); };
+
+  // --- Polyphonic Arpeggiator ---
+  function restartArp() {
+    if (arpTimer) clearInterval(arpTimer);
+    if (!state.arpOn) return;
+    const stepMs = (60 / state.arpBpm / 2) * 1000;
+    arpTimer = setInterval(() => {
+      if (held.size === 0) return;
+      const base = Array.from(held).sort((a, b) => a - b), pool = [];
+      for (let o = 0; o < state.arpOct; o++) base.forEach(n => pool.push(n + o * 12));
+      if (state.arpMode === 'down') pool.reverse();
+      let note;
+      if (state.arpMode === 'random') note = pool[Math.floor(Math.random() * pool.length)];
+      else if (state.arpMode === 'updown' && pool.length > 1) {
+        if (arpStep >= pool.length - 1) arpDir = -1;
+        if (arpStep <= 0) arpDir = 1;
+        note = pool[Math.max(0, Math.min(pool.length - 1, arpStep))]; arpStep += arpDir;
+      } else { note = pool[arpStep % pool.length]; arpStep = (arpStep + 1) % pool.length; }
+      triggerVoice(note, 0.85, Math.max(0.05, (stepMs / 1000) * (state.arpGate / 100)));
+    }, stepMs);
+  }
+
+  // --- MIDI CC Learn, Export HTML, JSON, WAV ---
+  function updateCCTags() {
+    document.querySelectorAll('.cc-tag').forEach(el => el.textContent = '');
+    Object.entries(state.ccMap).forEach(([cc, param]) => {
+      const tag = document.getElementById(`cc-${param}`);
+      if (tag) tag.textContent = `[CC ${cc}]`;
+    });
+  }
+
+  document.getElementById('cc-learn-btn').onclick = e => {
+    ccLearnActive = !ccLearnActive; ccTargetParam = null;
+    e.target.classList.toggle('learn-on', ccLearnActive);
+    e.target.textContent = ccLearnActive ? 'Click Knob/Slider → Move CC' : 'MIDI CC Learn';
+    document.querySelectorAll('.ctrl, .knob-unit').forEach(c => c.classList.remove('learn-target'));
+  };
+  document.getElementById('cc-clear-btn').onclick = () => { state.ccMap = {}; updateCCTags(); };
+
+  document.getElementById('export-html-btn').addEventListener('click', () => {
+    const clone = document.documentElement.cloneNode(true);
+    const bootTag = clone.querySelector('#boot-state');
+    if (bootTag) bootTag.textContent = JSON.stringify(state);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' }));
+    a.download = `winter-solstice-26-celestial-v8-${Date.now()}.html`;
+    a.click();
+  });
+
+  function applyStateToUI() {
+    Object.keys(PARAM_HANDLERS).forEach(id => { if (typeof state[id] === 'number') setParam(id, state[id]); });
+    document.getElementById('lfoShape').value = state.lfoShape;
+    document.getElementById('arpMode').value = state.arpMode;
+    document.getElementById('arpOct').value = String(state.arpOct);
+    document.getElementById('fmOct').value = String(state.fmOct);
+    document.getElementById('seqDiv').value = String(state.seqDiv);
+
+    const lfoBtn = document.getElementById('lfo-btn');
+    lfoBtn.textContent = state.lfoOn ? 'ON' : 'OFF'; lfoBtn.classList.toggle('active', state.lfoOn);
+
+    const arpBtn = document.getElementById('arp-btn');
+    arpBtn.textContent = state.arpOn ? 'ON' : 'OFF'; arpBtn.classList.toggle('active', state.arpOn);
+
+    document.querySelectorAll('#smodes button').forEach(b => b.classList.toggle('active', b.dataset.s === state.shimmer));
+    document.querySelectorAll('#fm-ratios button').forEach(b => b.classList.toggle('active', +b.dataset.r === state.fmRatio));
+    document.getElementById('fm-readout').textContent = `Ratio ${state.fmRatio}× · ${state.fmOct === 0.5 ? '-1 Oct' : (state.fmOct === 2 ? '+1 Oct' : 'Unison')}`;
+
+    updateCCTags(); renderSeq(); restartArp(); if (seqPlaying) restartSeq();
+  }
+
+  document.getElementById('save-json').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ synth: 'WinterSolstice26CelestialV8', state }, null, 2)], { type: 'application/json' }));
+    a.download = `solstice-26-celestial-v8-patch-${Date.now()}.json`; a.click();
+  });
+  document.getElementById('load-json').addEventListener('click', () => document.getElementById('json-file').click());
+  document.getElementById('json-file').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try { const p = JSON.parse(ev.target.result); if (p && p.state) { Object.assign(state, p.state); applyStateToUI(); } }
+      catch (_) { alert('Invalid patch JSON file.'); }
+    };
+    reader.readAsText(file); e.target.value = '';
+  });
+
+  document.getElementById('rec-btn').addEventListener('click', () => {
+    initAudio(); const btn = document.getElementById('rec-btn');
+    if (!isRec) {
+      recL = []; recR = []; isRec = true; recT0 = performance.now();
+      btn.textContent = '■ Stop & Save WAV'; btn.classList.add('recording');
+      recInt = setInterval(() => {
+        const s = (performance.now() - recT0) / 1000;
+        document.getElementById('rec-timer').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${(s%60).toFixed(1).padStart(4,'0')}`;
+      }, 100);
+    } else {
+      isRec = false; clearInterval(recInt); btn.textContent = '● Record WAV'; btn.classList.remove('recording');
+      const total = recL.reduce((a, c) => a + c.length, 0);
+      if (total > 0) {
+        const L = new Float32Array(total), R = new Float32Array(total); let off = 0;
+        for (let i = 0; i < recL.length; i++) { L.set(recL[i], off); R.set(recR[i], off); off += recL[i].length; }
+        const buf = new ArrayBuffer(44 + total * 4), v = new DataView(buf);
+        const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0,'RIFF'); v.setUint32(4, 36 + total * 4, true); ws(8,'WAVE'); ws(12,'fmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+        v.setUint32(24, ctx.sampleRate, true); v.setUint32(28, ctx.sampleRate * 4, true);
+        v.setUint16(32, 4, true); v.setUint16(34, 16, true); ws(36,'data'); v.setUint32(40, total * 4, true);
+        let p = 44;
+        for (let i = 0; i < total; i++) {
+          const l = Math.max(-1, Math.min(1, L[i])), r = Math.max(-1, Math.min(1, R[i]));
+          v.setInt16(p, l < 0 ? l * 0x8000 : l * 0x7FFF, true); v.setInt16(p + 2, r < 0 ? r * 0x8000 : r * 0x7FFF, true); p += 4;
+        }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([v], { type: 'audio/wav' }));
+        a.download = `winter-solstice-26-celestial-v8-${Date.now()}.wav`; a.click();
+      }
+      document.getElementById('rec-timer').textContent = '00:00.0';
+    }
+  });
+
+  if (navigator.requestMIDIAccess) {
+    navigator.requestMIDIAccess().then(acc => {
+      const refresh = () => {
+        const sel = document.getElementById('midi-dev'); sel.innerHTML = '<option value="all">All MIDI Inputs</option>'; let n = 0;
+        acc.inputs.forEach(inp => {
+          n++; const o = document.createElement('option'); o.value = inp.id; o.textContent = inp.name || `Port ${n}`; sel.appendChild(o);
+          inp.onmidimessage = msg => {
+            if (sel.value !== 'all' && sel.value !== inp.id) return;
+            const [st, d1, d2] = msg.data, cmd = st & 0xf0;
+            if (cmd === 0x90 && d2 > 0) pressNote(d1, d2 / 127);
+            else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) releaseNote(d1);
+            else if (cmd === 0xb0) {
+              if (ccLearnActive && ccTargetParam) {
+                state.ccMap[d1] = ccTargetParam; ccLearnActive = false; ccTargetParam = null;
+                const lb = document.getElementById('cc-learn-btn'); lb.classList.remove('learn-on'); lb.textContent = 'MIDI CC Learn';
+                document.querySelectorAll('.ctrl, .knob-unit').forEach(c => c.classList.remove('learn-target')); updateCCTags();
+              }
+              const mapped = state.ccMap[d1];
+              if (mapped) {
+                const slider = document.getElementById(mapped), knob = document.querySelector(`.knob-unit[data-param="${mapped}"]`);
+                const mn = slider ? parseFloat(slider.min) : (knob ? parseFloat(knob.dataset.min) : 0);
+                const mx = slider ? parseFloat(slider.max) : (knob ? parseFloat(knob.dataset.max) : 100);
+                setParam(mapped, mn + (d2 / 127) * (mx - mn));
+              }
+            }
+          };
+        });
+        document.getElementById('midi-dot').className = n > 0 ? 'dot ready' : 'dot';
+        document.getElementById('midi-label').textContent = n > 0 ? `MIDI: ${n} Connected` : 'MIDI: Ready';
+      };
+      refresh(); acc.onstatechange = refresh;
+    }).catch(() => { document.getElementById('midi-label').textContent = 'MIDI: Unavailable'; });
+  }
+
+  function buildPiano() {
+    const p = document.getElementById('piano'); p.innerHTML = '';
+    const start = (state.baseOctave + 1) * 12, whites = [];
+    for (let i = 0; i < 25; i++) if (![1,3,6,8,10].includes((start + i) % 12)) whites.push(start + i);
+    whites.forEach(m => {
+      const k = document.createElement('div'); k.className = 'wk'; k.dataset.m = m; k.textContent = m2n(m);
+      if (held.has(m)) k.classList.add('active');
+      k.onpointerdown = e => { e.preventDefault(); pressNote(m); }; k.onpointerup = k.onpointerleave = () => releaseNote(m);
+      p.appendChild(k);
+    });
+    let wc = 0;
+    for (let i = 0; i < 25; i++) {
+      const m = start + i, pc = m % 12;
+      if (![1,3,6,8,10].includes(pc)) wc++;
+      else {
+        const k = document.createElement('div'); k.className = 'bk'; k.dataset.m = m; k.textContent = NOTES[pc];
+        if (held.has(m)) k.classList.add('active');
+        k.style.left = `${(wc / whites.length) * 100 - 2.05}%`;
+        k.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); pressNote(m); }; k.onpointerup = k.onpointerleave = () => releaseNote(m);
+        p.appendChild(k);
+      }
+    }
+    document.getElementById('oct-label').textContent = `Base: C${state.baseOctave}`;
+  }
+  const highlightKey = (m, on) => { const el = document.querySelector(`[data-m="${m}"]`); if (el) el.classList.toggle('active', on); };
+
+  const downKeys = new Set();
+  window.addEventListener('keydown', e => {
+    if (e.repeat || e.target.tagName === 'SELECT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'z') { state.baseOctave = Math.max(1, state.baseOctave - 1); buildPiano(); }
+    else if (k === 'x') { state.baseOctave = Math.min(5, state.baseOctave + 1); buildPiano(); }
+    else if (k in KMAP && !downKeys.has(k)) { downKeys.add(k); pressNote((state.baseOctave + 1) * 12 + KMAP[k]); }
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k in KMAP) { downKeys.delete(k); releaseNote((state.baseOctave + 1) * 12 + KMAP[k]); }
+  });
+
+  document.querySelectorAll('.cbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      initAudio(); const notes = btn.dataset.n.split(',').map(Number);
+      state.seq[selectedSlot] = { name: btn.dataset.name, notes }; selectedSlot = (selectedSlot + 1) % 8; renderSeq();
+      if (!seqPlaying) {
+        const was = btn.classList.contains('active'); allNotesOff();
+        if (!was) {
+          btn.classList.add('active'); notes.forEach(m => pressNote(m, 0.8));
+          if (!state.hold && !state.arpOn) setTimeout(() => notes.forEach(m => stopVoice(m)), 950);
+        }
+      }
+    });
+  });
+
+  document.getElementById('hold-btn').onclick = e => { state.hold = !state.hold; e.target.textContent = `Hold: ${state.hold ? 'ON' : 'OFF'}`; e.target.classList.toggle('active', state.hold); if (!state.hold) allNotesOff(); };
+  document.getElementById('panic-btn').onclick = allNotesOff;
+  document.getElementById('oct-down').onclick = () => { state.baseOctave = Math.max(1, state.baseOctave - 1); buildPiano(); };
+  document.getElementById('oct-up').onclick = () => { state.baseOctave = Math.min(5, state.baseOctave + 1); buildPiano(); };
+
+  document.querySelectorAll('#vbtns button').forEach(b => b.onclick = () => setParam('vowel', parseFloat(b.dataset.v)));
+  document.getElementById('lfo-btn').onclick = e => { state.lfoOn = !state.lfoOn; e.target.textContent = state.lfoOn ? 'ON' : 'OFF'; e.target.classList.toggle('active', state.lfoOn); };
+  document.getElementById('lfoShape').onchange = e => state.lfoShape = e.target.value;
+  document.querySelectorAll('#smodes button').forEach(b => b.onclick = () => { document.querySelectorAll('#smodes button').forEach(x => x.classList.remove('active')); b.classList.add('active'); state.shimmer = b.dataset.s; });
+  document.querySelectorAll('#fm-ratios button').forEach(b => b.onclick = () => { state.fmRatio = parseFloat(b.dataset.r); applyStateToUI(); });
+  document.getElementById('fmOct').onchange = e => { state.fmOct = parseFloat(e.target.value); applyStateToUI(); };
+
+  document.getElementById('arp-btn').onclick = e => {
+    state.arpOn = !state.arpOn; e.target.textContent = state.arpOn ? 'ON' : 'OFF'; e.target.classList.toggle('active', state.arpOn);
+    if (state.arpOn) Array.from(voices.keys()).forEach(m => stopVoice(m, true)); else held.forEach(m => triggerVoice(m, 0.8));
+    restartArp(); updateNotesUI();
+  };
+  document.getElementById('arpMode').onchange = e => { state.arpMode = e.target.value; arpStep = 0; };
+  document.getElementById('arpOct').onchange = e => { state.arpOct = parseInt(e.target.value, 10); arpStep = 0; };
+
+  const canvas = document.getElementById('scope'), c2d = canvas.getContext('2d');
+  function loop(now) {
+    const dt = (now - lastT) / 1000; lastT = now; drawSky(now);
+    let ev = state.vowel;
+    if (state.lfoOn && state.lfoDepth > 0) {
+      lfoPhase += dt * state.lfoRate * 2 * Math.PI;
+      const mod = state.lfoShape === 'triangle'
+        ? 1 - 4 * Math.abs(Math.round(((lfoPhase/(2*Math.PI))%1+1)%1 - 0.25) - (((lfoPhase/(2*Math.PI))%1+1)%1 - 0.25))
+        : Math.sin(lfoPhase);
+      ev = Math.max(0, Math.min(4, state.vowel + mod * state.lfoDepth));
+    }
+    const i0 = Math.floor(ev), i1 = Math.min(4, i0 + 1), fr = ev - i0;
+    const freqs = [0,1,2].map(k => (VOWELS[i0].f[k]*(1-fr) + VOWELS[i1].f[k]*fr) * state.fshift);
+    if (ctx && filters.length === 3) freqs.forEach((f, i) => filters[i].frequency.setTargetAtTime(f, ctx.currentTime, 0.03));
+
+    const w = canvas.width, h = canvas.height; c2d.clearRect(0, 0, w, h);
+    if (analyser) {
+      const data = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data);
+      const barGrad = c2d.createLinearGradient(0, h, 0, 0);
+      barGrad.addColorStop(0, 'rgba(56, 189, 248, 0.16)'); barGrad.addColorStop(0.6, 'rgba(110, 231, 183, 0.32)'); barGrad.addColorStop(1, 'rgba(253, 230, 138, 0.55)');
+      c2d.fillStyle = barGrad;
+      for (let i = 0; i < 116; i++) { const bh = (data[i * 2] / 255) * (h - 14); c2d.fillRect((i / 116) * w, h - bh, w / 116 - 1.5, bh); }
+    }
+    for (let i = scopeSparkles.length - 1; i >= 0; i--) {
+      const sp = scopeSparkles[i]; sp.y += sp.vy * dt; sp.life -= dt * 1.4;
+      if (sp.life <= 0) { scopeSparkles.splice(i, 1); continue; }
+      c2d.fillStyle = sp.gold ? `rgba(253, 230, 138, ${sp.life})` : `rgba(224, 242, 254, ${sp.life})`;
+      c2d.beginPath(); c2d.arc(sp.x * w, sp.y * h, 2.2, 0, Math.PI * 2); c2d.fill();
+    }
+    const lineGrad = c2d.createLinearGradient(0, 0, w, 0);
+    lineGrad.addColorStop(0, '#7dd3fc'); lineGrad.addColorStop(0.5, '#6ee7b7'); lineGrad.addColorStop(1, '#fde68a');
+    c2d.strokeStyle = lineGrad; c2d.lineWidth = 2.6; c2d.beginPath();
+    for (let px = 0; px <= w; px += 4) {
+      const hz = (px / w) * 4200; let r = 0;
+      freqs.forEach((fc, idx) => { const d = (hz - fc) / ((fc / state.fq) * 0.65); r += [1,0.74,0.48][idx] * Math.exp(-0.5 * d * d); });
+      const y = h - 10 - Math.min(1.15, r) * (h - 28);
+      px === 0 ? c2d.moveTo(px, y) : c2d.lineTo(px, y);
+    }
+    c2d.stroke();
+    freqs.forEach((fc, idx) => {
+      c2d.fillStyle = '#fde68a'; c2d.font = 'bold 12px monospace';
+      c2d.fillText(`✦ F${idx+1} ${Math.round(fc)}Hz`, Math.min(w-98, (fc/4200)*w+4), 18+idx*15);
+    });
+    requestAnimationFrame(loop);
+  }
+
+  buildPiano();
+  applyStateToUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
