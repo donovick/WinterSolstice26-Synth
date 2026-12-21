@@ -1,4 +1,4 @@
-<!-- === V10 PART 1 OF 3 START === -->
+<!-- === V10 FIXED PART 1 OF 3 START === -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -695,8 +695,8 @@
     <div id="piano"></div>
   </div>
 </div>
-<!-- === V10 PART 1 OF 3 END === -->
-<!-- === V10 PART 2 OF 3 START === -->
+<!-- === V10 FIXED PART 1 OF 3 END === -->
+<!-- === V10 FIXED PART 2 OF 3 START === -->
 <script id="boot-state" type="application/json">
 {
   "vowel": 2.8, "fshift": 1.04, "fq": 9.2, "fmix": 84,
@@ -777,16 +777,7 @@
     }
   }
 
-  // --- Web Audio Engine (v10: 3-Channel Stereo Panners + Per-Channel VU Analysers) ---
-  function makeGaussianBuffer(sr) {
-    const len = sr * 2, buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      const x = (i / (len - 1)) * 2 - 1;
-      d[i] = Math.exp(-4.5 * x * x);
-    }
-    return buf;
-  }
-
+  // --- Web Audio Engine (v10 Fixed: 3-Channel Stereo Panners + Per-Channel VU Analysers) ---
   function makeImpulse(sr, sec = 3.6) {
     const len = Math.floor(sr * sec), buf = ctx.createBuffer(2, len, sr);
     for (let c = 0; c < 2; c++) {
@@ -973,36 +964,36 @@
     fmEnv.connect(fmBus);
     fmMod.start(now); fmCarrier.start(now);
 
-    // Engine B: Gabor Gaussian Grain Cloud Scheduler
-    const envBuf = makeGaussianBuffer(ctx.sampleRate);
+    // Engine B: Gabor Gaussian Grain Cloud Scheduler (Fixed setValueCurveAtTime envelope)
     let alive = true;
+    const gCurve = new Float32Array(32);
+    for (let i = 0; i < 32; i++) {
+      const x = (i / 31) * 2 - 1;
+      gCurve[i] = Math.exp(-4.5 * x * x) * 0.16 * vel;
+    }
+
     const spawnGrain = () => {
       if (!alive || !ctx) return;
       const t = ctx.currentTime;
-      const dur = Math.max(0.025, (state.gsigma / 1000) * 2.4);
+      const dur = Math.max(0.03, (state.gsigma / 1000) * 2.4);
       let mult = 1;
       if (state.shimmer === 'octave') mult = Math.random() < 0.45 ? 2 : 1;
       else if (state.shimmer === 'halo') mult = [1, 1, 2, 1.498, 2][Math.floor(Math.random() * 5)];
 
       const gOsc = ctx.createOscillator();
       gOsc.type = 'triangle';
-      gOsc.frequency.value = freq * mult;
-      gOsc.detune.value = (Math.random() * 2 - 1) * state.gdetune;
+      gOsc.frequency.setValueAtTime(freq * mult, t);
+      gOsc.detune.setValueAtTime((Math.random() * 2 - 1) * state.gdetune, t);
 
-      const envSrc = ctx.createBufferSource();
-      envSrc.buffer = envBuf;
       const gAmp = ctx.createGain();
-      gAmp.gain.value = 0.0;
-      const gScale = ctx.createGain();
-      gScale.gain.value = 0.13 * vel;
+      gAmp.gain.setValueAtTime(0.0001, t);
+      gAmp.gain.setValueCurveAtTime(gCurve, t, dur);
 
-      envSrc.connect(gAmp.gain);
       gOsc.connect(gAmp);
-      gAmp.connect(gScale);
-      gScale.connect(grainBus);
+      gAmp.connect(grainBus);
 
-      gOsc.start(t); envSrc.start(t, 0, dur);
-      gOsc.stop(t + dur + 0.02);
+      gOsc.start(t);
+      gOsc.stop(t + dur + 0.015);
 
       if (scopeSparkles.length < 48) {
         scopeSparkles.push({
@@ -1096,8 +1087,8 @@
     document.getElementById('notes-readout').textContent =
       arr.length ? `Active Notes: ${arr.map(m2n).join(' · ')}` : 'Active Notes: None';
   }
-<!-- === V10 PART 2 OF 3 END === -->
-<!-- === V10 PART 3 OF 3 START === -->
+<!-- === V10 FIXED PART 2 OF 3 END === -->
+<!-- === V10 FIXED PART 3 OF 3 START === -->
   // --- Parameter, Rotary Knob & 4-Ch Mixer Binding ---
   function fmtPan(v) {
     if (Math.abs(v) < 0.02) return 'C';
@@ -1728,4 +1719,4 @@
 </script>
 </body>
 </html>
-<!-- === V10 PART 3 OF 3 END === -->
+<!-- === V10 FIXED PART 3 OF 3 END === -->
