@@ -1,693 +1,581 @@
+<!-- === PART 1 OF 3 START === -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Winter Solstice 26 Celestial · Hybrid Synth v8</title>
+<title>Winter Solstice 26 Celestial · Hybrid Choir, Grain & FM Synthesizer (v9)</title>
 <style>
   :root {
     --bg: #050914;
-    --panel: rgba(13, 22, 42, 0.72);
-    --alt: rgba(22, 36, 66, 0.68);
-    --bdr: rgba(165, 225, 255, 0.24);
-    --bdr-glow: rgba(186, 230, 253, 0.55);
-    --txt: #f0f9ff;
-    --mut: #94b8d8;
-    --acc: #7dd3fc;
-    --ice: #e0f2fe;
+    --panel: rgba(11, 19, 38, 0.88);
+    --panel-alt: rgba(16, 28, 54, 0.78);
+    --border: rgba(147, 197, 253, 0.22);
     --gold: #fde68a;
-    --aur: #6ee7b7;
-    --ros: #fda4af;
-    --pur: #d8b4fe;
-    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --gold-bright: #fef08a;
+    --ice: #7dd3fc;
+    --aurora: #6ee7b7;
+    --rose: #fda4af;
+    --text: #f0f9ff;
+    --muted: #93c5fd;
   }
-  * { box-sizing: border-box; user-select: none; }
+  * { box-sizing: border-box; }
   body {
     margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% -10%, #172554 0%, #091126 48%, #040711 100%);
+    color: var(--text);
     min-height: 100vh;
-    color: var(--txt);
-    font-family: var(--sans);
-    line-height: 1.4;
-    background-color: var(--bg);
-    background-image:
-      radial-gradient(ellipse 80% 55% at 50% -10%, rgba(253, 230, 138, 0.32), transparent 65%),
-      radial-gradient(ellipse 70% 50% at 18% 15%, rgba(110, 231, 183, 0.20), transparent 60%),
-      radial-gradient(ellipse 75% 55% at 82% 20%, rgba(125, 211, 252, 0.26), transparent 62%),
-      radial-gradient(circle at 50% 45%, rgba(216, 180, 254, 0.15), transparent 70%),
-      linear-gradient(180deg, #071026 0%, #091734 45%, #050914 100%);
-    background-attachment: fixed;
     overflow-x: hidden;
   }
-  #sky-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-  header, main { position: relative; z-index: 1; }
+  #sky-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 14px 16px 28px;
+  }
   header {
-    padding: 12px 20px;
-    background: rgba(9, 17, 36, 0.78);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--bdr);
-    box-shadow: 0 8px 32px rgba(2, 8, 24, 0.55);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65);
   }
-  h1 {
+  .title-block h1 {
     margin: 0;
-    font-size: 1.14rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 42%, #fde68a 100%);
+    font-size: 1.22rem;
+    letter-spacing: 0.4px;
+    background: linear-gradient(90deg, var(--gold-bright), var(--ice), var(--aurora));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+  }
+  .title-block p {
+    margin: 3px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
-  .badge {
-    font-size: 0.68rem;
-    font-family: var(--mono);
-    -webkit-text-fill-color: var(--gold);
-    background: rgba(253, 230, 138, 0.16);
-    border: 1px solid rgba(253, 230, 138, 0.5);
-    padding: 2px 9px;
-    border-radius: 999px;
-    box-shadow: 0 0 14px rgba(253, 230, 138, 0.3);
+  button, select {
+    background: rgba(15, 23, 42, 0.88);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
   }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .pill {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    padding: 5px 9px;
-    border-radius: 999px;
-    background: var(--alt);
-    border: 1px solid var(--bdr);
-    color: var(--ice);
-    display: flex;
+  button:hover, select:hover { border-color: var(--ice); background: rgba(30, 41, 59, 0.95); }
+  button.active {
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.28), rgba(110, 231, 183, 0.24));
+    border-color: var(--aurora);
+    color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(110, 231, 183, 0.28);
+  }
+  button.solstice-btn {
+    background: linear-gradient(135deg, rgba(253, 230, 138, 0.24), rgba(125, 211, 252, 0.22));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    font-weight: 700;
+  }
+  button.recording {
+    background: rgba(244, 63, 94, 0.28);
+    border-color: #fb7185;
+    color: #ffe4e6;
+  }
+  button.learn-on {
+    background: rgba(250, 204, 21, 0.26);
+    border-color: #facc15;
+    color: #fef08a;
+  }
+  .status-pill {
+    display: inline-flex;
     align-items: center;
     gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--muted);
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
-  .dot.ready { background: var(--aur); box-shadow: 0 0 10px var(--aur); }
-  button, select {
-    font-family: var(--sans);
-    cursor: pointer;
-    border-radius: 8px;
-    border: 1px solid var(--bdr);
-    background: linear-gradient(180deg, rgba(30, 48, 86, 0.78), rgba(16, 27, 52, 0.85));
-    color: var(--txt);
-    padding: 5px 10px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    transition: all 0.16s ease;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  }
-  select option, select optgroup { background: #0c162d; color: #f0f9ff; }
-  button:hover, select:hover {
-    border-color: var(--bdr-glow);
-    box-shadow: 0 0 14px rgba(125, 211, 252, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  }
-  button.active {
-    background: linear-gradient(180deg, rgba(56, 189, 248, 0.35), rgba(14, 116, 144, 0.45));
-    border-color: var(--ice);
-    color: #fff;
-    box-shadow: 0 0 16px rgba(125, 211, 252, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-  button.cosmic-btn {
-    background: linear-gradient(135deg, rgba(253, 230, 138, 0.24), rgba(125, 211, 252, 0.24));
-    border-color: var(--gold);
-    color: var(--gold);
-    box-shadow: 0 0 16px rgba(253, 230, 138, 0.28);
-  }
-  button.cosmic-btn:hover {
-    box-shadow: 0 0 22px rgba(253, 230, 138, 0.5);
-    color: #fff;
-  }
-  button.learn-on { background: rgba(216, 180, 254, 0.28); border-color: var(--pur); color: #faf5ff; animation: pulse 1s infinite; }
-  button.rec.recording { background: rgba(253, 164, 175, 0.28); border-color: var(--ros); color: #fff1f2; animation: pulse 1s infinite; }
-  @keyframes pulse { 50% { opacity: 0.58; } }
+  .dot.ready { background: var(--aurora); box-shadow: 0 0 8px var(--aurora); }
 
-  main { max-width: 1380px; margin: 0 auto; padding: 14px 18px 34px; display: grid; gap: 12px; }
-  .card, .strip {
+  .preset-bar {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     background: var(--panel);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid var(--bdr);
-    border-radius: 14px;
-    box-shadow: 0 12px 34px rgba(2, 6, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 14px;
+    backdrop-filter: blur(10px);
   }
-  .strip { padding: 9px 15px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-  .card { padding: 13px 16px; }
-  .ch {
+  .preset-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  #preset-select { min-width: 265px; font-weight: 600; color: var(--gold-bright); }
+
+  .scope-box {
+    margin-top: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    backdrop-filter: blur(10px);
+  }
+  .scope-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  #scope {
+    width: 100%;
+    height: 118px;
+    display: block;
+    border-radius: 8px;
+    background: rgba(4, 8, 20, 0.85);
+    border: 1px solid rgba(125, 211, 252, 0.16);
+  }
+
+  .grid-engines {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    backdrop-filter: blur(10px);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(147, 197, 253, 0.15);
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--gold-bright);
+    letter-spacing: 0.3px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+
+  .knobs-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .knob-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--panel-alt);
+    border: 1px solid rgba(147, 197, 253, 0.14);
+    border-radius: 10px;
+    padding: 7px 4px;
+    cursor: ns-resize;
+    user-select: none;
+  }
+  .knob-unit.learn-target, .ctrl.learn-target {
+    border-color: #facc15;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+  }
+  .knob-unit svg { width: 54px; height: 54px; overflow: visible; }
+  .knob-track { fill: none; stroke: rgba(148, 163, 184, 0.25); stroke-width: 5; stroke-linecap: round; }
+  .knob-arc { fill: none; stroke: var(--aurora); stroke-width: 5; stroke-linecap: round; }
+  .knob-body { fill: #0f172a; stroke: rgba(125, 211, 252, 0.45); stroke-width: 1.5; }
+  .knob-needle { stroke: var(--gold-bright); stroke-width: 2.5; stroke-linecap: round; transform-origin: 30px 30px; }
+  .knob-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; text-align: center; }
+  .knob-val { font-size: 0.72rem; font-weight: 700; color: var(--text); font-family: monospace; }
+  .cc-tag { font-size: 0.65rem; color: #facc15; font-family: monospace; min-height: 11px; }
+
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ctrl {
+    background: var(--panel-alt);
+    border: 1px solid rgba(147, 197, 253, 0.14);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+  .ctrl label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .ctrl label span.v { color: var(--gold); font-family: monospace; font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--ice); cursor: pointer; }
+
+  .fx-grid {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .seq-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .seq-slot {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 4px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .seq-slot.selected { border-color: var(--gold); }
+  .seq-slot.playing {
+    background: rgba(110, 231, 183, 0.25);
+    border-color: var(--aurora);
+    box-shadow: 0 0 12px rgba(110, 231, 183, 0.35);
+  }
+  .seq-slot small { display: block; font-size: 0.65rem; color: var(--muted); }
+  .seq-slot strong { font-size: 0.78rem; color: var(--gold-bright); }
+
+  .chords-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .cbtn { font-size: 0.74rem; padding: 5px 9px; }
+
+  .piano-wrap {
+    margin-top: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .piano-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-bottom: 10px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid rgba(186, 230, 253, 0.16);
+    margin-bottom: 8px;
   }
-  .ch h2 {
-    margin: 0;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--gold);
-    text-shadow: 0 0 12px rgba(253, 230, 138, 0.35);
-  }
-  .meta { font-family: var(--mono); font-size: 0.72rem; color: var(--aur); }
-
-  canvas#scope {
-    width: 100%;
-    height: 128px;
-    background: radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.14), rgba(4, 9, 22, 0.88));
-    border: 1px solid var(--bdr);
-    border-radius: 10px;
-    display: block;
-  }
-
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-  @media (max-width: 1060px) { .grid-3 { grid-template-columns: 1fr; } }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-  /* Rotary Studio Knobs */
-  .knob-rack { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 6px; margin: 4px 0 6px; }
-  .knob-unit {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 5px 6px;
-    border-radius: 10px;
-    border: 1px solid transparent;
-    min-width: 76px;
-    cursor: ns-resize;
-    transition: 0.15s;
-  }
-  .knob-unit:hover { background: rgba(125, 211, 252, 0.07); }
-  .knob-unit.learn-target, .ctrl.learn-target {
-    border-color: var(--pur);
-    background: rgba(216, 180, 254, 0.16);
-    box-shadow: 0 0 12px rgba(216, 180, 254, 0.3);
-  }
-  .knob-cap {
+  #piano {
     position: relative;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, #334e7d, #0f192e 72%, #070d1a 100%);
-    border: 2px solid rgba(186, 230, 253, 0.45);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+    height: 124px;
     display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .knob-svg { position: absolute; inset: -6px; width: 58px; height: 58px; pointer-events: none; }
-  .knob-needle {
-    position: absolute;
-    width: 3px;
-    height: 15px;
-    top: 5px;
-    left: 50%;
-    margin-left: -1.5px;
-    background: var(--gold);
-    border-radius: 2px;
-    transform-origin: 50% 18px;
-    box-shadow: 0 0 8px var(--gold);
-  }
-  .knob-lbl { font-size: 0.69rem; color: var(--ice); margin-top: 6px; font-weight: 600; text-align: center; }
-  .knob-val { font-family: var(--mono); font-size: 0.69rem; color: var(--acc); font-weight: 700; }
-
-  /* Sleek Glowing Sliders */
-  .ctrl { margin-bottom: 7px; padding: 4px 6px; border-radius: 8px; border: 1px solid transparent; }
-  .ctop { display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 4px; color: var(--ice); }
-  .val { font-family: var(--mono); color: var(--gold); font-weight: 700; }
-  .cc-tag { font-family: var(--mono); font-size: 0.64rem; color: var(--pur); margin-left: 4px; }
-  input[type="range"] {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 6px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(125, 211, 252, 0.35), rgba(253, 230, 138, 0.35));
-    border: 1px solid rgba(186, 230, 253, 0.25);
-    outline: none;
-    cursor: pointer;
-  }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffffff, #7dd3fc 65%, #0284c7 100%);
-    border: 1.5px solid #fff;
-    box-shadow: 0 0 10px rgba(125, 211, 252, 0.85);
-    cursor: pointer;
-  }
-
-  .pills { display: flex; flex-wrap: wrap; gap: 5px; }
-  .pills button { flex: 1; padding: 5px 5px; font-size: 0.72rem; }
-  .subbox, .fx-unit {
-    margin-top: 6px;
-    padding: 9px 11px;
-    border-radius: 10px;
-    background: var(--alt);
-    border: 1px solid rgba(186, 230, 253, 0.18);
-  }
-  .fx-unit { margin-top: 0; }
-  .fx-title { font-size: 0.72rem; font-weight: 700; color: var(--gold); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-
-  .seq-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 6px; }
-  @media (max-width: 900px) { .seq-grid { grid-template-columns: repeat(4, 1fr); } }
-  .seq-slot {
-    padding: 7px 4px;
-    text-align: center;
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    background: var(--alt);
-    border: 1px solid var(--bdr);
+    user-select: none;
     border-radius: 8px;
-    cursor: pointer;
-    transition: 0.14s;
-  }
-  .seq-slot.selected { border-color: var(--gold); box-shadow: 0 0 10px rgba(253, 230, 138, 0.35); }
-  .seq-slot.playing { background: rgba(110, 231, 183, 0.25); border-color: var(--aur); color: #fff; box-shadow: 0 0 14px rgba(110, 231, 183, 0.4); }
-  .seq-slot small { display: block; font-size: 0.63rem; color: var(--mut); }
-
-  .chords { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
-  @media (max-width: 900px) { .chords { grid-template-columns: repeat(3, 1fr); } }
-  .cbtn { padding: 7px 4px; font-family: var(--mono); font-size: 0.75rem; text-align: center; line-height: 1.25; }
-  .cbtn small { display: block; font-family: var(--sans); font-size: 0.65rem; color: var(--mut); font-weight: 400; }
-
-  .piano {
-    position: relative;
-    height: 118px;
-    display: flex;
-    background: rgba(4, 9, 22, 0.85);
-    border-radius: 9px;
-    padding: 4px;
-    border: 1px solid var(--bdr);
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
   }
   .wk {
     flex: 1;
-    background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 82%, #bae6fd 100%);
-    border: 1px solid #7dd3fc;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 1px solid #94a3b8;
     border-radius: 0 0 6px 6px;
-    margin: 0 1px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    padding-bottom: 5px;
-    color: #0c4a6e;
-    font-family: var(--mono);
-    font-size: 0.66rem;
+    color: #0f172a;
+    font-size: 0.68rem;
     font-weight: 700;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 6px;
     cursor: pointer;
   }
-  .wk.active {
-    background: linear-gradient(180deg, #fef08a 0%, #7dd3fc 100%);
-    color: #082f49;
-    box-shadow: 0 0 14px rgba(253, 230, 138, 0.65);
-    transform: translateY(2px);
-  }
+  .wk.active { background: linear-gradient(180deg, #fde68a 0%, #7dd3fc 100%); }
   .bk {
     position: absolute;
+    top: 0;
     width: 4.1%;
-    height: 68px;
-    background: linear-gradient(180deg, #1e3a5f 0%, #091326 88%, #040812 100%);
-    border: 1px solid rgba(186, 230, 253, 0.45);
+    height: 62%;
+    background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
+    border: 1px solid #38bdf8;
     border-radius: 0 0 5px 5px;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    padding-bottom: 4px;
-    color: #bae6fd;
-    font-family: var(--mono);
+    color: #e0f2fe;
     font-size: 0.6rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5px;
+    z-index: 2;
     cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.65);
   }
-  .bk.active {
-    background: linear-gradient(180deg, #38bdf8, #0369a1);
-    color: #fff;
-    box-shadow: 0 0 14px rgba(125, 211, 252, 0.8);
-    transform: translateY(2px);
-  }
+  .bk.active { background: linear-gradient(180deg, #38bdf8 0%, #6ee7b7 100%); color: #020617; font-weight: 700; }
 </style>
 </head>
 <body>
 <canvas id="sky-canvas"></canvas>
-
-<header>
-  <h1>✦ Winter Solstice 26 Celestial <span class="badge">v8 · Dec 21, 2026</span></h1>
-  <div class="bar">
-    <div class="pill"><span class="dot" id="midi-dot"></span><span id="midi-label">MIDI: Checking...</span></div>
-    <select id="midi-dev"><option value="all">All MIDI Inputs</option></select>
-    <button id="cc-learn-btn">MIDI CC Learn</button>
-    <button id="cc-clear-btn">Clear CCs</button>
-    <button id="export-html-btn" style="border-color:var(--gold); color:var(--gold);">Export Patched HTML</button>
-    <button id="save-json">Save JSON</button>
-    <button id="load-json">Load JSON</button>
-    <input type="file" id="json-file" accept=".json,application/json" style="display:none" />
-    <button id="rec-btn" class="rec">● Record WAV</button>
-    <span class="pill" id="rec-timer">00:00.0</span>
-    <button id="hold-btn" class="active">Hold: ON</button>
-    <button id="panic-btn">All Notes Off</button>
-  </div>
-</header>
-
-<main>
-  <div class="strip">
-    <div class="bar">
-      <button id="solstice-bonus-btn" class="cosmic-btn" title="Load Bonus Signature Patch">✦ Solstice 26 Cosmic</button>
-      <span style="font-size:0.75rem; font-weight:700; color:var(--ice); margin-left:4px;">Preset Bank (51):</span>
-      <button id="prev-preset" title="Previous Preset">◀</button>
-      <select id="preset-select" style="min-width:260px; border-color:var(--gold);"></select>
-      <button id="next-preset" title="Next Preset">▶</button>
-      <button id="rand-preset" title="Randomize Preset">🎲 Random</button>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>✦ Winter Solstice 26 Celestial · Hybrid Choir, Grain &amp; FM Synthesizer (v9)</h1>
+      <p>Gabor Formant Choir · Shimmer Grain Cloud · 2-Op Celestial FM Harp/Bells · Studio FX · 51 Presets</p>
     </div>
-    <div class="bar" style="min-width:210px;">
-      <span style="font-size:0.76rem; font-weight:600; color:var(--ice);">Master</span>
-      <input type="range" id="master" min="0" max="100" value="74" style="width:105px;" />
-      <span class="val" id="val-master" style="font-size:0.76rem;">74%</span>
+    <div class="toolbar">
+      <span class="status-pill"><span id="midi-dot" class="dot"></span><span id="midi-label">MIDI: Checking</span></span>
+      <select id="midi-dev"><option value="all">All MIDI Inputs</option></select>
+      <button id="cc-learn-btn">MIDI CC Learn</button>
+      <button id="cc-clear-btn">Clear CC</button>
+      <button id="save-json">Save JSON</button>
+      <button id="load-json">Load JSON</button>
+      <input id="json-file" type="file" accept=".json" style="display:none" />
+      <button id="export-html-btn">Export Self-Contained HTML</button>
+      <button id="rec-btn">● Record WAV</button>
+      <span class="status-pill" id="rec-timer">00:00.0</span>
     </div>
-  </div>
+  </header>
 
-  <div class="card">
-    <div class="ch">
-      <h2>✦ Winter Solstice 26 Live Aurora Spectrum, Formant Choir &amp; FM Overtones</h2>
-      <span class="meta" id="notes-readout">Active Notes: None</span>
+  <div class="preset-bar">
+    <div class="preset-group">
+      <button id="solstice-bonus-btn" class="solstice-btn">✦ Solstice 26 Cosmic</button>
+      <button id="prev-preset">◀ Prev</button>
+      <select id="preset-select"></select>
+      <button id="next-preset">Next ▶</button>
+      <button id="rand-preset">🎲 Random Patch</button>
     </div>
-    <canvas id="scope" width="1240" height="128"></canvas>
+    <div class="preset-group">
+      <span class="status-pill" id="vowel-readout">Vowel: O (Oh)</span>
+      <span class="status-pill" id="grain-readout">σ = 78 ms · 46/s</span>
+      <span class="status-pill" id="fm-readout">Ratio 3× · +1 Oct</span>
+    </div>
   </div>
 
-  <div class="grid-3">
-    <!-- ENGINE A: GABOR FORMANT CHOIR -->
+  <div class="scope-box">
+    <div class="scope-meta">
+      <span>✦ Real-Time Formant Curve, Harmonic Spectrum &amp; Aurora Grain Visualizer</span>
+      <span id="notes-readout">Active Notes: None</span>
+    </div>
+    <canvas id="scope" width="1280" height="140"></canvas>
+  </div>
+
+  <div class="grid-engines">
+    <!-- Engine A -->
     <div class="card">
-      <div class="ch">
-        <h2>1. Engine A: Gabor Formant Choir</h2>
-        <span class="meta" id="vowel-readout">Vowel: O (Oh)</span>
-      </div>
-      <div class="pills" id="vbtns" style="margin-bottom:8px;">
-        <button data-v="0">A (Ah)</button>
-        <button data-v="1">E (Eh)</button>
-        <button data-v="2">I (Ee)</button>
-        <button data-v="3" class="active">O (Oh)</button>
-        <button data-v="4">U (Oo)</button>
-      </div>
-      <div class="ctrl" data-param="vowel">
-        <div class="ctop"><span>Vowel Morph (A → U) <span class="cc-tag" id="cc-vowel"></span></span><span class="val" id="val-vowel">2.80</span></div>
-        <input type="range" id="vowel" min="0" max="4" step="0.01" value="2.80" />
-      </div>
-      <div class="knob-rack">
-        <div class="knob-unit" data-param="fshift" data-min="0.65" data-max="1.45" data-step="0.01" data-val="1.04">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">Shift <span class="cc-tag" id="cc-fshift"></span></div>
-          <div class="knob-val" id="val-fshift">1.04×</div>
+      <div class="card-head">
+        <h2>Engine A · Gabor Formant Choir</h2>
+        <div class="btn-row" id="vbtns" style="margin:0">
+          <button data-v="0">A</button><button data-v="1">E</button><button data-v="2">I</button><button data-v="3" class="active">O</button><button data-v="4">U</button>
         </div>
-        <div class="knob-unit" data-param="fq" data-min="2.5" data-max="18" data-step="0.1" data-val="9.2">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">Res Q <span class="cc-tag" id="cc-fq"></span></div>
-          <div class="knob-val" id="val-fq">9.2</div>
+      </div>
+      <div class="knobs-row">
+        <div class="knob-unit" data-param="vowel" data-min="0" data-max="4" data-step="0.01" data-val="2.8">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Vowel Morph</div><div class="knob-val" id="val-vowel">2.80</div><div class="cc-tag" id="cc-vowel"></div>
+        </div>
+        <div class="knob-unit" data-param="fshift" data-min="0.6" data-max="1.5" data-step="0.01" data-val="1.04">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Formant Shift</div><div class="knob-val" id="val-fshift">1.04×</div><div class="cc-tag" id="cc-fshift"></div>
+        </div>
+        <div class="knob-unit" data-param="fq" data-min="3" data-max="18" data-step="0.1" data-val="9.2">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Resonance Q</div><div class="knob-val" id="val-fq">9.2</div><div class="cc-tag" id="cc-fq"></div>
         </div>
         <div class="knob-unit" data-param="fmix" data-min="0" data-max="100" data-step="1" data-val="84">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">Choir Mix <span class="cc-tag" id="cc-fmix"></span></div>
-          <div class="knob-val" id="val-fmix">84%</div>
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Choir Level</div><div class="knob-val" id="val-fmix">84%</div><div class="cc-tag" id="cc-fmix"></div>
         </div>
       </div>
-      <div class="subbox">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:0.71rem; font-weight:700; color:var(--aur);">LFO VOWEL SWEEP</span>
-          <div class="bar">
-            <select id="lfoShape" style="padding:3px 6px; font-size:0.71rem;"><option value="sine">Sine</option><option value="triangle">Triangle</option></select>
-            <button id="lfo-btn" class="active" style="padding:3px 7px; font-size:0.71rem;">ON</button>
-          </div>
+      <div class="sliders">
+        <div class="ctrl" data-param="lfoRate">
+          <label>LFO Rate <button id="lfo-btn" class="active" style="padding:1px 6px;font-size:0.68rem">ON</button> <span class="v" id="val-lfoRate">0.11 Hz</span></label>
+          <input id="lfoRate" type="range" min="0.03" max="4" step="0.01" value="0.11" />
         </div>
-        <div class="row-2">
-          <div class="ctrl" data-param="lfoRate" style="margin:0;">
-            <div class="ctop"><span>Rate <span class="cc-tag" id="cc-lfoRate"></span></span><span class="val" id="val-lfoRate">0.11 Hz</span></div>
-            <input type="range" id="lfoRate" min="0.05" max="4.0" step="0.01" value="0.11" />
-          </div>
-          <div class="ctrl" data-param="lfoDepth" style="margin:0;">
-            <div class="ctop"><span>Depth <span class="cc-tag" id="cc-lfoDepth"></span></span><span class="val" id="val-lfoDepth">1.85</span></div>
-            <input type="range" id="lfoDepth" min="0" max="2.0" step="0.01" value="1.85" />
-          </div>
+        <div class="ctrl" data-param="lfoDepth">
+          <label>LFO Depth <select id="lfoShape" style="padding:1px 4px;font-size:0.68rem"><option value="sine">Sine</option><option value="triangle">Tri</option></select> <span class="v" id="val-lfoDepth">1.85</span></label>
+          <input id="lfoDepth" type="range" min="0" max="2" step="0.01" value="1.85" />
         </div>
       </div>
     </div>
 
-    <!-- ENGINE B: GABOR GRANULAR CLOUD -->
+    <!-- Engine B -->
     <div class="card">
-      <div class="ch">
-        <h2>2. Engine B: Gabor Grain Cloud</h2>
-        <span class="meta" id="grain-readout">σ = 78 ms · 46/s</span>
-      </div>
-      <div class="pills" id="smodes" style="margin-bottom:8px;">
-        <button data-s="unison">Unison</button>
-        <button data-s="octave">+1 Oct Shimmer</button>
-        <button data-s="halo" class="active">5th &amp; Oct Halo</button>
-      </div>
-      <div class="knob-rack">
-        <div class="knob-unit" data-param="gsigma" data-min="8" data-max="115" data-step="1" data-val="78">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">Width σ <span class="cc-tag" id="cc-gsigma"></span></div>
-          <div class="knob-val" id="val-gsigma">78 ms</div>
+      <div class="card-head">
+        <h2>Engine B · Gabor Grain Cloud</h2>
+        <div class="btn-row" id="smodes" style="margin:0">
+          <button data-s="unison">Unison</button><button data-s="octave">Octave</button><button data-s="halo" class="active">Celestial Halo</button>
         </div>
-        <div class="knob-unit" data-param="gdensity" data-min="4" data-max="55" data-step="1" data-val="46">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">Density <span class="cc-tag" id="cc-gdensity"></span></div>
-          <div class="knob-val" id="val-gdensity">46 /s</div>
+      </div>
+      <div class="knobs-row">
+        <div class="knob-unit" data-param="gsigma" data-min="12" data-max="120" data-step="1" data-val="78">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Grain Width σ</div><div class="knob-val" id="val-gsigma">78 ms</div><div class="cc-tag" id="cc-gsigma"></div>
         </div>
-        <div class="knob-unit" data-param="gdetune" data-min="0" data-max="50" data-step="1" data-val="18">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#d8b4fe" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">Scatter <span class="cc-tag" id="cc-gdetune"></span></div>
-          <div class="knob-val" id="val-gdetune">18c</div>
+        <div class="knob-unit" data-param="gdensity" data-min="6" data-max="60" data-step="1" data-val="46">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Cloud Density</div><div class="knob-val" id="val-gdensity">46 /s</div><div class="cc-tag" id="cc-gdensity"></div>
+        </div>
+        <div class="knob-unit" data-param="gdetune" data-min="0" data-max="45" data-step="1" data-val="18">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Crystal Detune</div><div class="knob-val" id="val-gdetune">18c</div><div class="cc-tag" id="cc-gdetune"></div>
         </div>
         <div class="knob-unit" data-param="gmix" data-min="0" data-max="100" data-step="1" data-val="92">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">Grain Mix <span class="cc-tag" id="cc-gmix"></span></div>
-          <div class="knob-val" id="val-gmix">92%</div>
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Cloud Level</div><div class="knob-val" id="val-gmix">92%</div><div class="cc-tag" id="cc-gmix"></div>
         </div>
       </div>
-      <div class="subbox">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:0.71rem; font-weight:700; color:var(--gold);">POLY ARPEGGIATOR</span>
-          <div class="bar">
-            <select id="arpMode" style="padding:3px 5px; font-size:0.71rem;">
-              <option value="up">Up</option>
-              <option value="down">Down</option>
-              <option value="updown" selected>Up/Dn</option>
-              <option value="random">Rand</option>
-            </select>
-            <select id="arpOct" style="padding:3px 5px; font-size:0.71rem;"><option value="1">1 Oct</option><option value="2" selected>2 Oct</option></select>
-            <button id="arp-btn" style="padding:3px 7px; font-size:0.71rem;">OFF</button>
-          </div>
+      <div class="sliders">
+        <div class="ctrl" data-param="arpBpm">
+          <label>Arp/Seq Tempo <button id="arp-btn" style="padding:1px 6px;font-size:0.68rem">OFF</button> <span class="v" id="val-arpBpm">108 BPM</span></label>
+          <input id="arpBpm" type="range" min="60" max="180" step="1" value="108" />
         </div>
-        <div class="row-2">
-          <div class="ctrl" data-param="arpBpm" style="margin:0;">
-            <div class="ctop"><span>BPM <span class="cc-tag" id="cc-arpBpm"></span></span><span class="val" id="val-arpBpm">108 BPM</span></div>
-            <input type="range" id="arpBpm" min="50" max="220" value="108" />
-          </div>
-          <div class="ctrl" data-param="arpGate" style="margin:0;">
-            <div class="ctop"><span>Gate <span class="cc-tag" id="cc-arpGate"></span></span><span class="val" id="val-arpGate">70%</span></div>
-            <input type="range" id="arpGate" min="15" max="95" value="70" />
-          </div>
+        <div class="ctrl" data-param="arpGate">
+          <label>Arp Gate <select id="arpMode" style="padding:1px 4px;font-size:0.68rem"><option value="up">Up</option><option value="down">Down</option><option value="updown" selected>Up/Down</option><option value="random">Random</option></select> <select id="arpOct" style="padding:1px 4px;font-size:0.68rem"><option value="1">1 Oct</option><option value="2" selected>2 Oct</option><option value="3">3 Oct</option></select> <span class="v" id="val-arpGate">70%</span></label>
+          <input id="arpGate" type="range" min="20" max="100" step="1" value="70" />
         </div>
       </div>
     </div>
 
-    <!-- ENGINE C: CELESTIAL FM BELL & HARP PLUCK -->
+    <!-- Engine C -->
     <div class="card">
-      <div class="ch">
-        <h2>3. Engine C: Celestial FM Harp &amp; Bells</h2>
-        <span class="meta" id="fm-readout">Ratio 3× · +1 Oct</span>
-      </div>
-      <div class="pills" id="fm-ratios" style="margin-bottom:8px;">
-        <button data-r="1">1× Warm</button>
-        <button data-r="2">2× Harp</button>
-        <button data-r="3" class="active">3× Bell</button>
-        <button data-r="5">5× Glass</button>
-        <button data-r="7">7× Frost</button>
-      </div>
-      <div class="knob-rack">
-        <div class="knob-unit" data-param="fmIndex" data-min="0" data-max="600" data-step="5" data-val="360">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">FM Index <span class="cc-tag" id="cc-fmIndex"></span></div>
-          <div class="knob-val" id="val-fmIndex">360 Hz</div>
+      <div class="card-head">
+        <h2>Engine C · Celestial FM Harp &amp; Bells</h2>
+        <div class="btn-row" id="fm-ratios" style="margin:0">
+          <button data-r="1">1×</button><button data-r="2">2×</button><button data-r="3" class="active">3×</button><button data-r="5">5×</button><button data-r="7">7×</button>
         </div>
-        <div class="knob-unit" data-param="fmDecay" data-min="0.15" data-max="4.0" data-step="0.05" data-val="2.65">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">Pluck Decay <span class="cc-tag" id="cc-fmDecay"></span></div>
-          <div class="knob-val" id="val-fmDecay">2.65 s</div>
+      </div>
+      <div class="knobs-row">
+        <div class="knob-unit" data-param="fmIndex" data-min="0" data-max="700" data-step="5" data-val="360">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">FM Index</div><div class="knob-val" id="val-fmIndex">360 Hz</div><div class="cc-tag" id="cc-fmIndex"></div>
+        </div>
+        <div class="knob-unit" data-param="fmDecay" data-min="0.2" data-max="4.5" data-step="0.05" data-val="2.65">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Pluck Decay</div><div class="knob-val" id="val-fmDecay">2.65 s</div><div class="cc-tag" id="cc-fmDecay"></div>
+        </div>
+        <div class="knob-unit" data-param="fmBright" data-min="0" data-max="100" data-step="1" data-val="76">
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">Bell Brightness</div><div class="knob-val" id="val-fmBright">76%</div><div class="cc-tag" id="cc-fmBright"></div>
         </div>
         <div class="knob-unit" data-param="fmMix" data-min="0" data-max="100" data-step="1" data-val="78">
-          <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-          <div class="knob-lbl">FM Layer <span class="cc-tag" id="cc-fmMix"></span></div>
-          <div class="knob-val" id="val-fmMix">78%</div>
+          <svg viewBox="0 0 60 60"><circle class="knob-track" cx="30" cy="30" r="26"/><circle class="knob-arc" cx="30" cy="30" r="26"/><circle class="knob-body" cx="30" cy="30" r="20"/><line class="knob-needle" x1="30" y1="30" x2="30" y2="12"/></svg>
+          <div class="knob-lbl">FM Level</div><div class="knob-val" id="val-fmMix">78%</div><div class="cc-tag" id="cc-fmMix"></div>
         </div>
       </div>
-      <div class="subbox">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:0.71rem; font-weight:700; color:var(--pur);">FM OCTAVE &amp; BRIGHTNESS</span>
-          <div class="bar">
-            <select id="fmOct" style="padding:3px 6px; font-size:0.71rem;">
-              <option value="0.5">-1 Oct</option>
-              <option value="1">Unison</option>
-              <option value="2" selected>+1 Oct</option>
-            </select>
-          </div>
+      <div class="sliders">
+        <div class="ctrl">
+          <label>FM Carrier Octave <select id="fmOct"><option value="0.5">-1 Oct</option><option value="1">Unison</option><option value="2" selected>+1 Oct</option></select></label>
+          <div style="font-size:0.72rem;color:var(--muted);padding-top:4px">Double-click any knob to reset · Drag up/down or scroll</div>
         </div>
-        <div class="ctrl" data-param="fmBright" style="margin:0;">
-          <div class="ctop"><span>Modulator Envelope Snap <span class="cc-tag" id="cc-fmBright"></span></span><span class="val" id="val-fmBright">76%</span></div>
-          <input type="range" id="fmBright" min="10" max="100" value="76" />
+        <div class="ctrl" data-param="master">
+          <label>Master Output <span class="v" id="val-master">74%</span></label>
+          <input id="master" type="range" min="0" max="100" step="1" value="74" />
         </div>
       </div>
     </div>
   </div>
 
-  <!-- STUDIO FX RACK -->
-  <div class="card">
-    <div class="ch">
-      <h2>4. Celestial Studio FX Rack (Stereo Chorus · Ping-Pong Tape Delay · Cathedral Hall Reverb)</h2>
-      <span class="meta">Drag Knobs Vertically · Scroll Wheel · Double-Click to Reset</span>
+  <!-- Studio FX & Sequencer -->
+  <div class="fx-grid">
+    <div class="card">
+      <div class="card-head"><h2>Studio FX · Chorus, Tape Delay &amp; Hall Reverb</h2></div>
+      <div class="sliders">
+        <div class="ctrl" data-param="chorusRate"><label>Chorus Rate <span class="v" id="val-chorusRate">0.95 Hz</span></label><input id="chorusRate" type="range" min="0.1" max="5" step="0.05" value="0.95" /></div>
+        <div class="ctrl" data-param="chorusMix"><label>Chorus Mix <span class="v" id="val-chorusMix">54%</span></label><input id="chorusMix" type="range" min="0" max="100" step="1" value="54" /></div>
+        <div class="ctrl" data-param="delayTime"><label>Delay Time <span class="v" id="val-delayTime">480ms</span></label><input id="delayTime" type="range" min="80" max="1000" step="5" value="480" /></div>
+        <div class="ctrl" data-param="delayFb"><label>Delay Feedback <span class="v" id="val-delayFb">56%</span></label><input id="delayFb" type="range" min="0" max="85" step="1" value="56" /></div>
+        <div class="ctrl" data-param="delayMix"><label>Delay Mix <span class="v" id="val-delayMix">44%</span></label><input id="delayMix" type="range" min="0" max="100" step="1" value="44" /></div>
+        <div class="ctrl" data-param="reverb"><label>Cathedral Reverb <span class="v" id="val-reverb">74%</span></label><input id="reverb" type="range" min="0" max="100" step="1" value="74" /></div>
+      </div>
     </div>
-    <div class="grid-3">
-      <div class="fx-unit">
-        <div class="fx-title"><span>CHORUS / ENSEMBLE</span><span style="color:var(--mut); font-family:var(--mono);">SHIMMER</span></div>
-        <div class="knob-rack" style="margin:0;">
-          <div class="knob-unit" data-param="chorusRate" data-min="0.1" data-max="5.0" data-step="0.05" data-val="0.95">
-            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-            <div class="knob-lbl">Rate <span class="cc-tag" id="cc-chorusRate"></span></div>
-            <div class="knob-val" id="val-chorusRate">0.95 Hz</div>
-          </div>
-          <div class="knob-unit" data-param="chorusMix" data-min="0" data-max="100" data-step="1" data-val="54">
-            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-            <div class="knob-lbl">Mix <span class="cc-tag" id="cc-chorusMix"></span></div>
-            <div class="knob-val" id="val-chorusMix">54%</div>
-          </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>8-Step Chord Sequencer &amp; 12 Jazz Voicings</h2>
+        <div class="btn-row" style="margin:0">
+          <button id="seq-play-btn">▶ Play Seq</button>
+          <select id="seqDiv"><option value="2">2 Beats</option><option value="4" selected>4 Beats</option><option value="8">8 Beats</option></select>
+          <button id="seq-clear-btn">Clear Slot</button>
         </div>
       </div>
-      <div class="fx-unit">
-        <div class="fx-title"><span>STEREO TAPE DELAY</span><span style="color:var(--mut); font-family:var(--mono);">PING-PONG</span></div>
-        <div class="knob-rack" style="margin:0;">
-          <div class="knob-unit" data-param="delayTime" data-min="60" data-max="900" data-step="5" data-val="480">
-            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-            <div class="knob-lbl">Time <span class="cc-tag" id="cc-delayTime"></span></div>
-            <div class="knob-val" id="val-delayTime">480ms</div>
-          </div>
-          <div class="knob-unit" data-param="delayFb" data-min="0" data-max="85" data-step="1" data-val="56">
-            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-            <div class="knob-lbl">Feedback <span class="cc-tag" id="cc-delayFb"></span></div>
-            <div class="knob-val" id="val-delayFb">56%</div>
-          </div>
-          <div class="knob-unit" data-param="delayMix" data-min="0" data-max="100" data-step="1" data-val="44">
-            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-            <div class="knob-lbl">Mix <span class="cc-tag" id="cc-delayMix"></span></div>
-            <div class="knob-val" id="val-delayMix">44%</div>
-          </div>
-        </div>
-      </div>
-      <div class="fx-unit">
-        <div class="fx-title"><span>CATHEDRAL HALL REVERB</span><span style="color:var(--mut); font-family:var(--mono);">2.6s TAIL</span></div>
-        <div class="knob-rack" style="margin:0;">
-          <div class="knob-unit" data-param="reverb" data-min="0" data-max="85" data-step="1" data-val="74">
-            <div class="knob-cap"><svg class="knob-svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="rgba(125,211,252,0.2)" stroke-width="3"/><circle class="knob-arc" cx="30" cy="30" r="26" fill="none" stroke="#d8b4fe" stroke-width="3" stroke-linecap="round"/></svg><div class="knob-needle"></div></div>
-            <div class="knob-lbl">Reverb Wet <span class="cc-tag" id="cc-reverb"></span></div>
-            <div class="knob-val" id="val-reverb">74%</div>
-          </div>
-        </div>
+      <div class="seq-grid" id="seq-grid"></div>
+      <div class="chords-row">
+        <button class="cbtn" data-name="Cmaj9" data-n="48,55,62,64,67,71">Cmaj9</button>
+        <button class="cbtn" data-name="Dm11" data-n="50,57,60,64,67,72">Dm11</button>
+        <button class="cbtn" data-name="G13" data-n="43,53,59,62,64,69">G13</button>
+        <button class="cbtn" data-name="Am9" data-n="45,52,59,60,64,67">Am9</button>
+        <button class="cbtn" data-name="Fmaj7#11" data-n="41,53,60,64,67,71">Fmaj7#11</button>
+        <button class="cbtn" data-name="Dm9(b5)" data-n="50,56,60,64,67,71">Dm9(b5)</button>
+        <button class="cbtn" data-name="G7alt" data-n="43,53,59,63,68,73">G7alt</button>
+        <button class="cbtn" data-name="Cm(maj9)" data-n="48,55,63,67,71,74">Cm(maj9)</button>
+        <button class="cbtn" data-name="Bbmaj13" data-n="46,53,60,62,65,69">Bbmaj13</button>
+        <button class="cbtn" data-name="Ebmaj9" data-n="51,58,62,65,67,70">Ebmaj9</button>
+        <button class="cbtn" data-name="Ab13#11" data-n="44,54,60,62,65,68">Ab13#11</button>
+        <button class="cbtn" data-name="C13(#11)" data-n="48,58,64,66,69,74">C13(#11)</button>
       </div>
     </div>
   </div>
 
-  <!-- SEQUENCER, CHORD PADS & KEYBOARD -->
-  <div class="card">
-    <div class="ch">
-      <h2>5. 8-Step Chord Progression Sequencer &amp; 12 Jazz Voicings (QWERTY: A–L / W–P · Z/X Octave)</h2>
-      <div class="bar">
-        <select id="seqDiv">
-          <option value="4" selected>1 Bar / Step</option>
-          <option value="2">2 Beats / Step</option>
-          <option value="1">1 Beat / Step</option>
-        </select>
-        <button id="seq-play-btn">▶ Play Seq</button>
-        <button id="seq-clear-btn">Clear Step</button>
-        <button id="oct-down">Oct -</button>
-        <span class="pill" id="oct-label">Base: C3</span>
-        <button id="oct-up">Oct +</button>
+  <!-- 2-Octave Keyboard -->
+  <div class="piano-wrap">
+    <div class="piano-bar">
+      <div class="preset-group">
+        <button id="hold-btn">Hold: OFF</button>
+        <button id="panic-btn">All Notes Off</button>
+        <button id="oct-down">Oct - (Z)</button>
+        <span class="status-pill" id="oct-label">Base: C3</span>
+        <button id="oct-up">Oct + (X)</button>
       </div>
+      <span style="font-size:0.75rem;color:var(--muted)">QWERTY Keys: A W S E D F T G Y H U J K O L P ;</span>
     </div>
-    <div class="seq-grid" id="seq-grid" style="margin-bottom:10px;"></div>
-    <div class="chords" id="chord-grid">
-      <button class="cbtn" data-name="Cmaj9" data-n="48,55,62,64,67,71">Cmaj9<small>Lush Open</small></button>
-      <button class="cbtn" data-name="Am9" data-n="45,52,59,60,64,67">Am9<small>Warm Minor</small></button>
-      <button class="cbtn" data-name="Fmaj9" data-n="41,48,55,57,60,64">Fmaj9<small>Floating</small></button>
-      <button class="cbtn" data-name="G13" data-n="43,53,59,62,64,69">G13<small>Jazz Dom</small></button>
-      <button class="cbtn" data-name="Dm11" data-n="50,57,60,64,67,72">Dm11<small>So What / 4ths</small></button>
-      <button class="cbtn" data-name="C6/9" data-n="48,55,60,64,69,74">C6/9<small>Open Fifths</small></button>
-      <button class="cbtn" data-name="C13(#11)" data-n="48,58,64,66,69,74">C13(#11)<small>Lydian Dom</small></button>
-      <button class="cbtn" data-name="G7alt" data-n="43,53,59,63,68,73">G7alt<small>Altered Tension</small></button>
-      <button class="cbtn" data-name="Dm9(b5)" data-n="50,56,60,64,67,71">Dm9(b5)<small>Half-Dim 9</small></button>
-      <button class="cbtn" data-name="Cm(maj9)" data-n="48,55,63,67,71,74">Cm(maj9)<small>Film Noir</small></button>
-      <button class="cbtn" data-name="Fm11" data-n="41,48,53,58,63,68">Fm11<small>Quartal Stack</small></button>
-      <button class="cbtn" data-name="Bbmaj13(#11)" data-n="46,53,58,62,65,70">Bbmaj13(#11)<small>Upper Triad</small></button>
-    </div>
-    <div class="piano" id="piano"></div>
+    <div id="piano"></div>
   </div>
-</main>
-<script id="boot-state" type="application/json">null</script>
+</div>
+<!-- === PART 1 OF 3 END === -->
+<!-- === PART 2 OF 3 START === -->
+<script id="boot-state" type="application/json">
+{
+  "vowel": 2.8, "fshift": 1.04, "fq": 9.2, "fmix": 84,
+  "lfoOn": true, "lfoRate": 0.11, "lfoDepth": 1.85, "lfoShape": "sine",
+  "gsigma": 78, "gdensity": 46, "gdetune": 18, "gmix": 92, "shimmer": "halo",
+  "fmRatio": 3, "fmIndex": 360, "fmDecay": 2.65, "fmMix": 78, "fmOct": 2, "fmBright": 76,
+  "chorusRate": 0.95, "chorusMix": 54, "delayTime": 480, "delayFb": 56, "delayMix": 44,
+  "reverb": 74, "master": 74, "hold": false, "baseOctave": 3,
+  "arpOn": false, "arpMode": "updown", "arpOct": 2, "arpBpm": 108, "arpGate": 70,
+  "seqDiv": 4, "ccMap": {},
+  "seq": [
+    {"name": "Cmaj9", "notes": [48,55,62,64,67,71]},
+    {"name": "Am9", "notes": [45,52,59,60,64,67]},
+    {"name": "Fmaj7#11", "notes": [41,53,60,64,67,71]},
+    {"name": "G13", "notes": [43,53,59,62,64,69]},
+    null, null, null, null
+  ]
+}
+</script>
+
 <script>
 (() => {
-  // --- Winter Solstice 26 Celestial Sky & Aurora Backdrop ---
-  const sky = document.getElementById('sky-canvas'), sctx = sky.getContext('2d');
-  let sw = 0, sh = 0;
-  function resizeSky() { sw = sky.width = window.innerWidth; sh = sky.height = window.innerHeight; }
-  window.addEventListener('resize', resizeSky);
-  resizeSky();
-
-  const stars = Array.from({ length: 155 }, () => ({
-    x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 2.1,
-    vy: 0.008 + Math.random() * 0.022, vx: (Math.random() - 0.5) * 0.01,
-    ph: Math.random() * Math.PI * 2, gold: Math.random() < 0.38
-  }));
-
-  function drawSky(t) {
-    sctx.clearRect(0, 0, sw, sh);
-    const gx = sw * 0.5, gy = -sh * 0.06, rad = Math.max(sw, sh) * 0.68;
-    const halo = sctx.createRadialGradient(gx, gy, 10, gx, gy, rad);
-    halo.addColorStop(0, 'rgba(254, 240, 138, 0.25)');
-    halo.addColorStop(0.32, 'rgba(125, 211, 252, 0.12)');
-    halo.addColorStop(0.68, 'rgba(110, 231, 183, 0.06)');
-    halo.addColorStop(1, 'rgba(5, 9, 20, 0)');
-    sctx.fillStyle = halo; sctx.fillRect(0, 0, sw, sh);
-
-    sctx.save(); sctx.beginPath();
-    for (let x = 0; x <= sw; x += 24) {
-      const y = sh * 0.18 + Math.sin(x * 0.0028 + t * 0.00045) * 36 + Math.cos(x * 0.006 - t * 0.0003) * 20;
-      x === 0 ? sctx.moveTo(x, y) : sctx.lineTo(x, y);
-    }
-    sctx.strokeStyle = 'rgba(110, 231, 183, 0.15)'; sctx.lineWidth = 46; sctx.filter = 'blur(18px)'; sctx.stroke(); sctx.restore();
-
-    stars.forEach(st => {
-      st.y += st.vy * 0.016; st.x += st.vx * 0.016 + Math.sin(t * 0.0006 + st.ph) * 0.00012;
-      if (st.y > 1.02) { st.y = -0.02; st.x = Math.random(); }
-      if (st.x > 1.02) st.x = -0.02; if (st.x < -0.02) st.x = 1.02;
-      const px = st.x * sw, py = st.y * sh, tw = 0.45 + 0.55 * Math.sin(t * 0.0022 + st.ph);
-      sctx.beginPath(); sctx.arc(px, py, st.r, 0, Math.PI * 2);
-      sctx.fillStyle = st.gold ? `rgba(253, 230, 138, ${0.38 + tw * 0.55})` : `rgba(224, 242, 254, ${0.32 + tw * 0.55})`;
-      sctx.fill();
-    });
-  }
-
-  // --- Hybrid Synth Constants & Solstice 26 Cosmic Default State ---
   const VOWELS = [
     { label: 'A (Ah)', f: [730, 1090, 2440] },
     { label: 'E (Eh)', f: [530, 1840, 2480] },
@@ -697,232 +585,344 @@
   ];
   const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
   const KMAP = { a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16 };
-
-  const state = {
-    vowel: 2.80, fshift: 1.04, fq: 9.2, fmix: 84,
-    lfoOn: true, lfoShape: 'sine', lfoRate: 0.11, lfoDepth: 1.85,
-    gsigma: 78, gdensity: 46, gdetune: 18, gmix: 92, shimmer: 'halo',
-    fmRatio: 3, fmIndex: 360, fmDecay: 2.65, fmMix: 78, fmOct: 2, fmBright: 76,
-    arpOn: false, arpMode: 'updown', arpOct: 2, arpBpm: 108, arpGate: 70,
-    chorusRate: 0.95, chorusMix: 54,
-    delayTime: 480, delayFb: 56, delayMix: 44,
-    reverb: 74, master: 74, hold: true, baseOctave: 3,
-    seqDiv: 4,
-    seq: [
-      { name: 'Dm11', notes: [50,57,60,64,67,72] },
-      { name: 'G13', notes: [43,53,59,62,64,69] },
-      { name: 'Cmaj9', notes: [48,55,62,64,67,71] },
-      { name: 'Am9', notes: [45,52,59,60,64,67] },
-      { name: 'Dm9(b5)', notes: [50,56,60,64,67,71] },
-      { name: 'G7alt', notes: [43,53,59,63,68,73] },
-      { name: 'Cm(maj9)', notes: [48,55,63,67,71,74] },
-      { name: 'C13(#11)', notes: [48,58,64,66,69,74] }
-    ],
-    ccMap: { 1: 'vowel', 74: 'fshift', 71: 'fq', 91: 'reverb', 93: 'chorusMix' }
-  };
-
-  try {
-    const bootRaw = document.getElementById('boot-state').textContent.trim();
-    if (bootRaw && bootRaw !== 'null') Object.assign(state, JSON.parse(bootRaw));
-  } catch (_) {}
-
-  let ctx = null, masterGain, formantBus, grainBus, fmBus, sumBus, dryBus, wetBus, conv, analyser, filters = [];
-  let chorusLFO, chorusWetGain, delayL, delayR, delayFbL, delayFbR, delayWetGain;
-  let isRec = false, recL = [], recR = [], recT0 = 0, recInt = null;
-  const voices = new Map(), held = new Set();
-  let lfoPhase = 0, lastT = performance.now();
-  let arpStep = 0, arpDir = 1, arpTimer = null;
-  let seqPlaying = false, seqIdx = 0, selectedSlot = 0, seqTimer = null;
-  let ccLearnActive = false, ccTargetParam = null;
-  const scopeSparkles = [];
-
   const m2f = m => 440 * Math.pow(2, (m - 69) / 12);
-  const m2n = m => `${NOTES[m % 12]}${Math.floor(m / 12) - 1}`;
+  const m2n = m => NOTES[m % 12] + (Math.floor(m / 12) - 1);
+
+  const bootEl = document.getElementById('boot-state');
+  const state = JSON.parse(bootEl ? bootEl.textContent : '{}');
+  state.hold = false;
+
+  let ctx = null, formantBus, grainBus, fmBus, dryBus, wetBus, masterGain, analyser, scriptNode;
+  let filters = [], chorusLFO, chorusWetGain, delayL, delayR, delayFbL, delayFbR, delayWetGain;
+  const voices = new Map(), held = new Set(), scopeSparkles = [];
+  let isRec = false, recL = [], recR = [], recT0 = 0, recInt = null;
+  let lfoPhase = 0, lastT = performance.now();
+  let arpTimer = null, arpStep = 0, arpDir = 1;
+  let seqPlaying = false, seqTimer = null, seqIdx = 0, selectedSlot = 0;
+  let ccLearnActive = false, ccTargetParam = null;
+
+  // --- Winter Solstice Starfield & Aurora Sky ---
+  const sky = document.getElementById('sky-canvas'), sctx = sky.getContext('2d');
+  const stars = Array.from({ length: 130 }, () => ({
+    x: Math.random(), y: Math.random() * 0.78,
+    r: 0.5 + Math.random() * 1.5, ph: Math.random() * Math.PI * 2,
+    sp: 0.6 + Math.random() * 1.8, gold: Math.random() < 0.28
+  }));
+  function resizeSky() { sky.width = window.innerWidth; sky.height = window.innerHeight; }
+  window.addEventListener('resize', resizeSky); resizeSky();
+
+  function drawSky(t) {
+    const w = sky.width, h = sky.height;
+    sctx.clearRect(0, 0, w, h);
+    const g = sctx.createRadialGradient(w * 0.5, h * 0.12, 10, w * 0.5, h * 0.12, w * 0.65);
+    g.addColorStop(0, 'rgba(110, 231, 183, 0.08)');
+    g.addColorStop(0.5, 'rgba(56, 189, 248, 0.05)');
+    g.addColorStop(1, 'rgba(5, 9, 20, 0)');
+    sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
+
+    for (const st of stars) {
+      const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 0.001 * st.sp + st.ph));
+      sctx.fillStyle = st.gold ? `rgba(253, 230, 138, ${a})` : `rgba(224, 242, 254, ${a})`;
+      sctx.beginPath(); sctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2); sctx.fill();
+    }
+  }
+
+  // --- Web Audio Engine ---
+  function makeGaussianBuffer(sr) {
+    const len = sr * 2, buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const x = (i / (len - 1)) * 2 - 1;
+      d[i] = Math.exp(-4.5 * x * x);
+    }
+    return buf;
+  }
+
+  function makeImpulse(sr, sec = 3.6) {
+    const len = Math.floor(sr * sec), buf = ctx.createBuffer(2, len, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.35);
+      }
+    }
+    return buf;
+  }
 
   function initAudio() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    masterGain = ctx.createGain();
-    masterGain.gain.value = (state.master / 100) * 0.52;
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      formantBus = ctx.createGain();
+      grainBus = ctx.createGain();
+      fmBus = ctx.createGain();
+      dryBus = ctx.createGain();
+      wetBus = ctx.createGain();
+      masterGain = ctx.createGain();
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
 
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.ratio.value = 4;
-    analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+      formantBus.gain.value = state.fmix / 100;
+      grainBus.gain.value = state.gmix / 100;
+      fmBus.gain.value = state.fmMix / 100;
+      wetBus.gain.value = state.reverb / 100;
+      dryBus.gain.value = 1 - (state.reverb / 100) * 0.4;
+      masterGain.gain.value = (state.master / 100) * 0.52;
 
-    sumBus = ctx.createGain();
-    dryBus = ctx.createGain();
-    wetBus = ctx.createGain();
+      const sumBus = ctx.createGain();
+      const v0 = VOWELS[Math.round(state.vowel)] || VOWELS[3];
+      filters = [0, 1, 2].map(idx => {
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = v0.f[idx] * state.fshift;
+        bp.Q.value = state.fq;
+        const g = ctx.createGain();
+        g.gain.value = [1.0, 0.78, 0.55][idx];
+        formantBus.connect(bp);
+        bp.connect(g);
+        g.connect(sumBus);
+        return bp;
+      });
 
-    // 1. Stereo Chorus
-    const chDelayL = ctx.createDelay(0.1); chDelayL.delayTime.value = 0.018;
-    const chDelayR = ctx.createDelay(0.1); chDelayR.delayTime.value = 0.023;
-    const chDepthL = ctx.createGain(); chDepthL.gain.value = 0.0045;
-    const chDepthR = ctx.createGain(); chDepthR.gain.value = -0.0045;
-    chorusLFO = ctx.createOscillator(); chorusLFO.type = 'sine'; chorusLFO.frequency.value = state.chorusRate;
-    chorusLFO.connect(chDepthL); chorusLFO.connect(chDepthR);
-    chDepthL.connect(chDelayL.delayTime); chDepthR.connect(chDelayR.delayTime);
-    chorusLFO.start();
+      const formantDry = ctx.createGain();
+      formantDry.gain.value = 0.22;
+      formantBus.connect(formantDry);
+      formantDry.connect(sumBus);
 
-    const chMerger = ctx.createChannelMerger(2);
-    sumBus.connect(chDelayL); sumBus.connect(chDelayR);
-    chDelayL.connect(chMerger, 0, 0); chDelayR.connect(chMerger, 0, 1);
-    chorusWetGain = ctx.createGain(); chorusWetGain.gain.value = (state.chorusMix / 100) * 0.65;
-    chMerger.connect(chorusWetGain);
+      grainBus.connect(sumBus);
+      fmBus.connect(sumBus);
 
-    // 2. Ping-Pong Tape Delay
-    const fxIn = ctx.createGain();
-    sumBus.connect(fxIn); chorusWetGain.connect(fxIn);
+      // Stereo Chorus
+      const chorusDelay = ctx.createDelay(0.05);
+      chorusDelay.delayTime.value = 0.018;
+      chorusLFO = ctx.createOscillator();
+      chorusLFO.frequency.value = state.chorusRate;
+      const chorusDepth = ctx.createGain();
+      chorusDepth.gain.value = 0.0045;
+      chorusLFO.connect(chorusDepth);
+      chorusDepth.connect(chorusDelay.delayTime);
+      chorusLFO.start();
+      chorusWetGain = ctx.createGain();
+      chorusWetGain.gain.value = (state.chorusMix / 100) * 0.65;
+      sumBus.connect(chorusDelay);
+      chorusDelay.connect(chorusWetGain);
 
-    delayL = ctx.createDelay(1.5); delayL.delayTime.value = state.delayTime / 1000;
-    delayR = ctx.createDelay(1.5); delayR.delayTime.value = (state.delayTime / 1000) * 0.75;
-    const dTone = ctx.createBiquadFilter(); dTone.type = 'lowpass'; dTone.frequency.value = 2800;
-    delayFbL = ctx.createGain(); delayFbL.gain.value = state.delayFb / 100;
-    delayFbR = ctx.createGain(); delayFbR.gain.value = state.delayFb / 100;
+      const fxIn = ctx.createGain();
+      sumBus.connect(fxIn);
+      chorusWetGain.connect(fxIn);
 
-    fxIn.connect(delayL); delayL.connect(dTone); dTone.connect(delayFbL);
-    delayFbL.connect(delayR); delayR.connect(delayFbR); delayFbR.connect(delayL);
+      // Ping-Pong Stereo Delay
+      const merger = ctx.createChannelMerger(2);
+      delayL = ctx.createDelay(1.2);
+      delayR = ctx.createDelay(1.2);
+      delayL.delayTime.value = state.delayTime / 1000;
+      delayR.delayTime.value = (state.delayTime / 1000) * 0.75;
+      delayFbL = ctx.createGain();
+      delayFbR = ctx.createGain();
+      delayFbL.gain.value = state.delayFb / 100;
+      delayFbR.gain.value = state.delayFb / 100;
+      delayWetGain = ctx.createGain();
+      delayWetGain.gain.value = (state.delayMix / 100) * 0.75;
 
-    const dMerger = ctx.createChannelMerger(2);
-    delayL.connect(dMerger, 0, 0); delayR.connect(dMerger, 0, 1);
-    delayWetGain = ctx.createGain(); delayWetGain.gain.value = (state.delayMix / 100) * 0.75;
-    dMerger.connect(delayWetGain);
+      fxIn.connect(delayL);
+      delayL.connect(delayFbL); delayFbL.connect(delayR);
+      delayR.connect(delayFbR); delayFbR.connect(delayL);
+      delayL.connect(merger, 0, 0);
+      delayR.connect(merger, 0, 1);
+      merger.connect(delayWetGain);
 
-    // 3. Convolution Hall Reverb
-    conv = ctx.createConvolver();
-    const len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = ir.getChannelData(c);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.3);
+      // Cathedral Reverb
+      const conv = ctx.createConvolver();
+      conv.buffer = makeImpulse(ctx.sampleRate, 3.8);
+      fxIn.connect(dryBus);
+      delayWetGain.connect(dryBus);
+      fxIn.connect(conv);
+      delayWetGain.connect(conv);
+      conv.connect(wetBus);
+
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -8;
+      limiter.ratio.value = 8;
+      dryBus.connect(limiter);
+      wetBus.connect(limiter);
+      limiter.connect(masterGain);
+      masterGain.connect(analyser);
+      analyser.connect(ctx.destination);
+
+      scriptNode = ctx.createScriptProcessor(4096, 2, 2);
+      scriptNode.onaudioprocess = e => {
+        if (!isRec) return;
+        recL.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        recR.push(new Float32Array(e.inputBuffer.getChannelData(1)));
+      };
+      masterGain.connect(scriptNode);
+      scriptNode.connect(ctx.destination);
     }
-    conv.buffer = ir;
-    dryBus.gain.value = 1 - (state.reverb / 100) * 0.4;
-    wetBus.gain.value = state.reverb / 100;
-
-    fxIn.connect(dryBus); delayWetGain.connect(dryBus);
-    fxIn.connect(conv); delayWetGain.connect(conv); conv.connect(wetBus);
-    dryBus.connect(comp); wetBus.connect(comp);
-    comp.connect(masterGain); masterGain.connect(analyser); analyser.connect(ctx.destination);
-
-    // Engine A, B, C Buses
-    formantBus = ctx.createGain(); formantBus.gain.value = state.fmix / 100;
-    [1.0, 0.72, 0.46].forEach((w, i) => {
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = VOWELS[0].f[i]; bp.Q.value = state.fq;
-      const g = ctx.createGain(); g.gain.value = w;
-      formantBus.connect(bp); bp.connect(g); g.connect(sumBus);
-      filters.push(bp);
-    });
-
-    grainBus = ctx.createGain(); grainBus.gain.value = state.gmix / 100;
-    grainBus.connect(sumBus);
-
-    fmBus = ctx.createGain(); fmBus.gain.value = state.fmMix / 100;
-    fmBus.connect(sumBus);
-
-    // Stereo WAV Recorder
-    const recNode = ctx.createScriptProcessor(4096, 2, 2);
-    const mute = ctx.createGain(); mute.gain.value = 0;
-    masterGain.connect(recNode); recNode.connect(mute); mute.connect(ctx.destination);
-    recNode.onaudioprocess = e => {
-      if (!isRec) return;
-      recL.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-      recR.push(new Float32Array(e.inputBuffer.getChannelData(1)));
-    };
-
-    setInterval(() => {
-      if (!ctx || voices.size === 0 || state.gmix <= 1) return;
-      const vs = Array.from(voices.values());
-      const prob = state.gdensity / 22;
-      const cnt = Math.floor(prob) + (Math.random() < (prob % 1) ? 1 : 0);
-      for (let i = 0; i < cnt; i++) spawnGrain(vs[Math.floor(Math.random() * vs.length)].freq);
-    }, 45);
+    if (ctx.state === 'suspended') ctx.resume();
   }
 
-  function spawnGrain(baseFreq) {
-    const now = ctx.currentTime, sig = state.gsigma / 1000, dur = Math.min(0.45, sig * 5.2);
-    const rate = ctx.sampleRate, len = Math.max(64, Math.floor(dur * rate));
-    let mult = 1;
-    if (state.shimmer === 'octave') mult = Math.random() < 0.7 ? 2 : 1;
-    else if (state.shimmer === 'halo') { const r = Math.random(); mult = r < 0.45 ? 2 : (r < 0.8 ? 1.5 : 4); }
-    const freq = baseFreq * mult * Math.pow(2, ((Math.random() * 2 - 1) * state.gdetune) / 1200);
-    const buf = ctx.createBuffer(1, len, rate), d = buf.getChannelData(0), mid = (len - 1) / 2, ss = sig * rate;
-    for (let i = 0; i < len; i++) {
-      const dt = i - mid;
-      d[i] = Math.exp(-(dt * dt) / (2 * ss * ss)) * Math.cos(2 * Math.PI * freq * (dt / rate));
-    }
-    const src = ctx.createBufferSource(); src.buffer = buf;
-    const pan = ctx.createStereoPanner(); pan.pan.value = Math.random() * 1.6 - 0.8;
-    const g = ctx.createGain(); g.gain.value = 0.14;
-    src.connect(pan); pan.connect(g); g.connect(grainBus); src.start(now);
-
-    if (scopeSparkles.length < 75) {
-      scopeSparkles.push({ x: Math.min(0.98, Math.max(0.02, freq / 4200)), y: 0.25 + Math.random() * 0.55, vy: -0.18 - Math.random() * 0.28, life: 1.0, gold: Math.random() < 0.55 });
-    }
-  }
-
-  function triggerVoice(midi, vel = 0.85, autoReleaseSec = null) {
+  function triggerVoice(midi, vel = 0.85, autoDur = 0) {
     initAudio();
     if (voices.has(midi)) stopVoice(midi, true);
     const now = ctx.currentTime, freq = m2f(midi);
 
-    // Engine A: Choir Sawtooth + Sub
-    const vg = ctx.createGain();
-    vg.gain.setValueAtTime(0.0001, now);
-    vg.gain.exponentialRampToValueAtTime(Math.max(0.05, vel * 0.22), now + (autoReleaseSec ? 0.02 : 0.22));
-    const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = freq; o1.detune.value = -8;
-    const o2 = ctx.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = freq; o2.detune.value = 8;
-    const sub = ctx.createOscillator(); sub.type = 'triangle'; sub.frequency.value = freq * 0.5;
-    const sg = ctx.createGain(); sg.gain.value = 0.35;
-    o1.connect(vg); o2.connect(vg); sub.connect(sg); sg.connect(vg); vg.connect(formantBus);
-    o1.start(now); o2.start(now); sub.start(now);
+    // Engine A: Dual Sawtooth Choir Source
+    const choirGain = ctx.createGain();
+    choirGain.gain.setValueAtTime(0.0001, now);
+    choirGain.gain.linearRampToValueAtTime(0.16 * vel, now + 0.08);
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+    o1.type = 'sawtooth'; o2.type = 'sawtooth';
+    o1.frequency.value = freq; o2.frequency.value = freq;
+    o1.detune.value = -7; o2.detune.value = 7;
+    o1.connect(choirGain); o2.connect(choirGain);
+    choirGain.connect(formantBus);
+    o1.start(now); o2.start(now);
 
-    // Engine C: 2-Operator Celestial FM Bell / Harp Pluck
-    const fmCarrierFreq = freq * state.fmOct;
-    const carrier = ctx.createOscillator(); carrier.type = 'sine'; carrier.frequency.value = fmCarrierFreq;
-    const modOsc = ctx.createOscillator(); modOsc.type = 'sine'; modOsc.frequency.value = fmCarrierFreq * state.fmRatio;
-    const modGain = ctx.createGain();
-    const peakIndex = state.fmIndex * (0.4 + (state.fmBright / 100) * 1.1);
-    const modDecay = Math.max(0.08, state.fmDecay * (1.15 - (state.fmBright / 120)));
-    modGain.gain.setValueAtTime(Math.max(0.01, peakIndex), now);
-    modGain.gain.exponentialRampToValueAtTime(0.01, now + modDecay);
+    // Engine C: 2-Op Celestial FM Harp / Bell
+    const fmCarrier = ctx.createOscillator(), fmMod = ctx.createOscillator();
+    const fmModGain = ctx.createGain(), fmEnv = ctx.createGain();
+    const cFreq = freq * state.fmOct;
+    fmCarrier.type = 'sine'; fmMod.type = 'sine';
+    fmCarrier.frequency.value = cFreq;
+    fmMod.frequency.value = cFreq * state.fmRatio;
 
-    const fmEnv = ctx.createGain();
+    const peakIdx = state.fmIndex * (0.35 + (state.fmBright / 100) * 0.95) * vel;
+    fmModGain.gain.setValueAtTime(Math.max(1, peakIdx), now);
+    fmModGain.gain.exponentialRampToValueAtTime(1.5, now + Math.max(0.15, state.fmDecay * 0.75));
+
     fmEnv.gain.setValueAtTime(0.0001, now);
-    fmEnv.gain.linearRampToValueAtTime(Math.max(0.05, vel * 0.24), now + 0.008);
-    fmEnv.gain.exponentialRampToValueAtTime(0.0001, now + state.fmDecay + 0.15);
+    fmEnv.gain.linearRampToValueAtTime(0.24 * vel, now + 0.012);
+    fmEnv.gain.exponentialRampToValueAtTime(0.0008, now + state.fmDecay);
 
-    modOsc.connect(modGain);
-    modGain.connect(carrier.frequency);
-    carrier.connect(fmEnv);
+    fmMod.connect(fmModGain);
+    fmModGain.connect(fmCarrier.frequency);
+    fmCarrier.connect(fmEnv);
     fmEnv.connect(fmBus);
-    modOsc.start(now); carrier.start(now);
-    modOsc.stop(now + state.fmDecay + 0.25);
-    carrier.stop(now + state.fmDecay + 0.25);
+    fmMod.start(now); fmCarrier.start(now);
 
-    voices.set(midi, { freq, vg, oscs: [o1, o2, sub, carrier, modOsc] });
+    // Engine B: Gabor Gaussian Grain Cloud Scheduler
+    const envBuf = makeGaussianBuffer(ctx.sampleRate);
+    let alive = true;
+    const spawnGrain = () => {
+      if (!alive || !ctx) return;
+      const t = ctx.currentTime;
+      const dur = Math.max(0.025, (state.gsigma / 1000) * 2.4);
+      let mult = 1;
+      if (state.shimmer === 'octave') mult = Math.random() < 0.45 ? 2 : 1;
+      else if (state.shimmer === 'halo') mult = [1, 1, 2, 1.498, 2][Math.floor(Math.random() * 5)];
+
+      const gOsc = ctx.createOscillator();
+      gOsc.type = 'triangle';
+      gOsc.frequency.value = freq * mult;
+      gOsc.detune.value = (Math.random() * 2 - 1) * state.gdetune;
+
+      const envSrc = ctx.createBufferSource();
+      envSrc.buffer = envBuf;
+      const gAmp = ctx.createGain();
+      gAmp.gain.value = 0.0;
+      const gScale = ctx.createGain();
+      gScale.gain.value = 0.13 * vel;
+
+      envSrc.connect(gAmp.gain);
+      gOsc.connect(gAmp);
+      gAmp.connect(gScale);
+      gScale.connect(grainBus);
+
+      gOsc.start(t); envSrc.start(t, 0, dur);
+      gOsc.stop(t + dur + 0.02);
+
+      if (scopeSparkles.length < 48) {
+        scopeSparkles.push({
+          x: Math.min(0.98, Math.max(0.02, (freq * mult) / 4200)),
+          y: 0.85, vy: -0.35 - Math.random() * 0.45,
+          life: 1.0, gold: mult > 1
+        });
+      }
+      const nextMs = Math.max(18, (1000 / Math.max(6, state.gdensity)) * (0.65 + Math.random() * 0.7));
+      setTimeout(spawnGrain, nextMs);
+    };
+    spawnGrain();
+
+    const voice = { o1, o2, choirGain, fmCarrier, fmMod, fmEnv, stopGrain: () => { alive = false; } };
+    voices.set(midi, voice);
+    highlightKey(midi, true);
     updateNotesUI();
-    if (autoReleaseSec) setTimeout(() => stopVoice(midi, false, 0.25), autoReleaseSec * 1000);
+
+    if (autoDur > 0) setTimeout(() => stopVoice(midi), autoDur * 1000);
   }
 
-  function stopVoice(midi, fast = false, rel = 1.1) {
+  function stopVoice(midi, immediate = false) {
     const v = voices.get(midi);
-    if (!v || !ctx) return;
-    const now = ctx.currentTime, r = fast ? 0.02 : rel;
-    v.vg.gain.cancelScheduledValues(now);
-    v.vg.gain.setValueAtTime(Math.max(0.0001, v.vg.gain.value), now);
-    v.vg.gain.exponentialRampToValueAtTime(0.0001, now + r);
-    v.oscs.forEach(o => { try { o.stop(now + r + 0.03); } catch (_) {} });
+    if (!v) return;
     voices.delete(midi);
+    v.stopGrain();
+    if (ctx) {
+      const now = ctx.currentTime, rel = immediate ? 0.025 : 0.35;
+      try {
+        v.choirGain.gain.cancelScheduledValues(now);
+        v.choirGain.gain.setValueAtTime(Math.max(0.0001, v.choirGain.gain.value), now);
+        v.choirGain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+        v.o1.stop(now + rel + 0.03);
+        v.o2.stop(now + rel + 0.03);
+        v.fmCarrier.stop(now + rel + 0.03);
+        v.fmMod.stop(now + rel + 0.03);
+      } catch (_) {}
+    }
+    if (!held.has(midi)) highlightKey(midi, false);
     updateNotesUI();
   }
 
-  function pressNote(midi, vel = 0.85) { held.add(midi); highlightKey(midi, true); if (!state.arpOn) triggerVoice(midi, vel); else updateNotesUI(); }
-  function releaseNote(midi) { if (!state.hold) { held.delete(midi); highlightKey(midi, false); if (!state.arpOn) stopVoice(midi); else updateNotesUI(); } }
-  function allNotesOff() { held.clear(); document.querySelectorAll('.cbtn, .wk, .bk').forEach(el => el.classList.remove('active')); Array.from(voices.keys()).forEach(m => stopVoice(m, true)); updateNotesUI(); }
-  function updateNotesUI() {
-    const list = state.arpOn ? Array.from(held) : Array.from(voices.keys());
-    document.getElementById('notes-readout').textContent = list.length ? `Active Notes: ${list.sort((a,b)=>a-b).map(m2n).join(', ')}` : 'Active Notes: None';
+  function pressNote(midi, vel = 0.85) {
+    initAudio();
+    if (state.hold) {
+      if (held.has(midi)) {
+        held.delete(midi);
+        stopVoice(midi);
+        highlightKey(midi, false);
+        updateNotesUI();
+        return;
+      }
+      held.add(midi);
+      highlightKey(midi, true);
+      if (!state.arpOn) triggerVoice(midi, vel);
+    } else {
+      held.add(midi);
+      highlightKey(midi, true);
+      if (!state.arpOn) triggerVoice(midi, vel);
+    }
+    updateNotesUI();
   }
-  function playChordArray(notes) { allNotesOff(); notes.forEach(m => pressNote(m, 0.8)); }
+
+  function releaseNote(midi) {
+    if (state.hold) return;
+    held.delete(midi);
+    highlightKey(midi, false);
+    if (!state.arpOn) stopVoice(midi);
+    updateNotesUI();
+  }
+
+  function allNotesOff() {
+    held.clear();
+    Array.from(voices.keys()).forEach(m => stopVoice(m, true));
+    document.querySelectorAll('.wk, .bk, .cbtn').forEach(el => el.classList.remove('active'));
+    updateNotesUI();
+  }
+
+  function playChordArray(notes) {
+    allNotesOff();
+    notes.forEach(m => {
+      held.add(m);
+      highlightKey(m, true);
+      if (!state.arpOn) triggerVoice(m, 0.8);
+    });
+    updateNotesUI();
+  }
+
+  function updateNotesUI() {
+    const arr = Array.from(held).sort((a, b) => a - b);
+    document.getElementById('notes-readout').textContent =
+      arr.length ? `Active Notes: ${arr.map(m2n).join(' · ')}` : 'Active Notes: None';
+  }
+<!-- === PART 2 OF 3 END === -->
+<!-- === PART 3 OF 3 START === -->
   // --- Parameter & Rotary Knob Binding ---
   const PARAM_HANDLERS = {
     vowel: { fmt: v => v.toFixed(2), fn: v => {
@@ -1019,11 +1019,9 @@
     });
   });
 
-  // --- 51 Winter Solstice 26 Celestial Presets (Bonus 00 + 50 Bank) ---
-  // Format: [Name, Cat, vowel, fshift, fq, fmix, lfoOn, lfoRate, lfoDepth, gsigma, gdensity, gdetune, gmix, shimmer, fmRatio, fmIndex, fmDecay, fmMix, fmOct, fmBright, chorusMix, delayTime, delayFb, delayMix, reverb, arpOn, arpMode, arpBpm]
+  // --- 51 Winter Solstice 26 Celestial Presets (v9 Tuned) ---
   const P51 = [
     ["00. ✦ Solstice 26 Cosmic","Solstice 26 Bonus",2.80,1.04,9.2,84,true,0.11,1.85,78,46,18,92,"halo",3,360,2.65,78,2,76,54,480,56,44,74,false,"updown",108],
-
     ["01. Seraphim Choir & Harp","Choir & Harp",0,1.0,8.5,78,true,0.24,1.6,42,28,14,60,"octave",2,220,1.45,55,1,65,35,360,42,30,48,false,"up",112],
     ["02. Winter Solstice Cathedral","Choir & Harp",3,0.92,9.5,85,true,0.16,1.2,55,24,10,55,"octave",2,180,2.10,48,1,50,42,420,48,35,68,false,"up",100],
     ["03. Angelic Sopranos & Lyre","Choir & Harp",1.4,1.18,10.2,82,true,0.32,1.4,38,30,12,62,"halo",2,260,1.65,60,2,72,40,340,40,28,58,false,"up",115],
@@ -1053,7 +1051,7 @@
     ["25. Infinite Snowfield Pad","Ambient Clouds",0.8,0.98,5.5,76,true,0.08,1.6,100,42,22,90,"halo",1,130,3.60,38,1,35,64,640,62,50,80,false,"up",82],
     ["26. Cosmic Ice Cave","Ambient Clouds",3.9,0.72,8.4,70,true,0.10,1.2,90,48,32,92,"halo",5,310,3.40,56,0.5,58,58,720,70,58,84,false,"up",78],
     ["27. Solar Wind Over Tundra","Ambient Clouds",1.3,1.14,7.0,64,true,0.14,1.9,86,52,26,95,"octave",3,250,2.90,52,2,64,62,560,60,48,76,false,"up",94],
-    ["28. Deep Space Formant Sea","Ambient Clouds",2.7,0.82,6.0,78,true,0.06,1.7,110,40,25,90,"halo",2,190,3.70,44,0.5,40,66,700,66,54,82,false,"up",76],
+    ["28. Deep Space Formant Sea","Ambient Clouds",2.7,0.88,6.0,82,true,0.14,1.6,88,44,24,92,"halo",2,220,3.50,64,1,52,64,660,64,52,80,false,"up",84],
     ["29. Halo of the Morning Star","Ambient Clouds",1.1,1.16,7.6,72,true,0.15,1.5,78,44,16,88,"halo",2,230,2.70,58,1,60,52,490,54,42,74,false,"up",98],
     ["30. Whispering Frost Spirits","Ambient Clouds",2.2,1.20,9.2,62,true,0.22,1.8,74,54,34,96,"halo",7,330,2.50,60,2,72,60,530,64,50,78,false,"up",102],
 
@@ -1099,9 +1097,13 @@
   }
 
   function loadPreset(idx) {
+    initAudio();
+    allNotesOff();
     const i = ((idx % P51.length) + P51.length) % P51.length;
     const p = P51[i];
-    document.getElementById('preset-select').value = String(i);
+    const sel = document.getElementById('preset-select');
+    sel.value = String(i);
+    sel.blur();
     Object.assign(state, {
       vowel: p[2], fshift: p[3], fq: p[4], fmix: p[5],
       lfoOn: p[6], lfoRate: p[7], lfoDepth: p[8],
@@ -1119,6 +1121,10 @@
   document.getElementById('prev-preset').onclick = () => loadPreset(parseInt(document.getElementById('preset-select').value, 10) - 1);
   document.getElementById('next-preset').onclick = () => loadPreset(parseInt(document.getElementById('preset-select').value, 10) + 1);
   document.getElementById('rand-preset').onclick = () => loadPreset(Math.floor(Math.random() * P51.length));
+
+  document.querySelectorAll('select').forEach(s => {
+    ['change', 'input'].forEach(ev => s.addEventListener(ev, () => s.blur()));
+  });
 
   // --- 8-Step Chord Sequencer ---
   function renderSeq() {
@@ -1197,7 +1203,7 @@
     if (bootTag) bootTag.textContent = JSON.stringify(state);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' }));
-    a.download = `winter-solstice-26-celestial-v8-${Date.now()}.html`;
+    a.download = `winter-solstice-26-celestial-v9-${Date.now()}.html`;
     a.click();
   });
 
@@ -1208,6 +1214,9 @@
     document.getElementById('arpOct').value = String(state.arpOct);
     document.getElementById('fmOct').value = String(state.fmOct);
     document.getElementById('seqDiv').value = String(state.seqDiv);
+
+    const holdBtn = document.getElementById('hold-btn');
+    if (holdBtn) { holdBtn.textContent = `Hold: ${state.hold ? 'ON' : 'OFF'}`; holdBtn.classList.toggle('active', state.hold); }
 
     const lfoBtn = document.getElementById('lfo-btn');
     lfoBtn.textContent = state.lfoOn ? 'ON' : 'OFF'; lfoBtn.classList.toggle('active', state.lfoOn);
@@ -1224,8 +1233,8 @@
 
   document.getElementById('save-json').addEventListener('click', () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ synth: 'WinterSolstice26CelestialV8', state }, null, 2)], { type: 'application/json' }));
-    a.download = `solstice-26-celestial-v8-patch-${Date.now()}.json`; a.click();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ synth: 'WinterSolstice26CelestialV9', state }, null, 2)], { type: 'application/json' }));
+    a.download = `solstice-26-celestial-v9-patch-${Date.now()}.json`; a.click();
   });
   document.getElementById('load-json').addEventListener('click', () => document.getElementById('json-file').click());
   document.getElementById('json-file').addEventListener('change', e => {
@@ -1265,7 +1274,7 @@
           v.setInt16(p, l < 0 ? l * 0x8000 : l * 0x7FFF, true); v.setInt16(p + 2, r < 0 ? r * 0x8000 : r * 0x7FFF, true); p += 4;
         }
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([v], { type: 'audio/wav' }));
-        a.download = `winter-solstice-26-celestial-v8-${Date.now()}.wav`; a.click();
+        a.download = `winter-solstice-26-celestial-v9-${Date.now()}.wav`; a.click();
       }
       document.getElementById('rec-timer').textContent = '00:00.0';
     }
@@ -1333,11 +1342,18 @@
 
   const downKeys = new Set();
   window.addEventListener('keydown', e => {
-    if (e.repeat || e.target.tagName === 'SELECT') return;
+    if (e.repeat) return;
+    if (document.activeElement && document.activeElement.tagName === 'SELECT') {
+      document.activeElement.blur();
+    }
     const k = e.key.toLowerCase();
     if (k === 'z') { state.baseOctave = Math.max(1, state.baseOctave - 1); buildPiano(); }
     else if (k === 'x') { state.baseOctave = Math.min(5, state.baseOctave + 1); buildPiano(); }
-    else if (k in KMAP && !downKeys.has(k)) { downKeys.add(k); pressNote((state.baseOctave + 1) * 12 + KMAP[k]); }
+    else if (k in KMAP && !downKeys.has(k)) {
+      initAudio();
+      downKeys.add(k);
+      pressNote((state.baseOctave + 1) * 12 + KMAP[k]);
+    }
   });
   window.addEventListener('keyup', e => {
     const k = e.key.toLowerCase();
@@ -1431,3 +1447,4 @@
 </script>
 </body>
 </html>
+<!-- === PART 3 OF 3 END === -->
