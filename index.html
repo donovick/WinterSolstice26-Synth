@@ -1,10 +1,10 @@
-<!-- === PART 1 OF 3 START === -->
+<!-- === V10 PART 1 OF 3 START === -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Winter Solstice 26 Celestial · Hybrid Choir, Grain & FM Synthesizer (v9)</title>
+<title>Winter Solstice 26 Celestial · Hybrid Choir, Grain & FM Synthesizer (v10)</title>
 <style>
   :root {
     --bg: #050914;
@@ -240,6 +240,84 @@
   .ctrl label span.v { color: var(--gold); font-family: monospace; font-weight: 600; }
   input[type="range"] { width: 100%; accent-color: var(--ice); cursor: pointer; }
 
+  /* 3-Engine Mixer + Live VU Meters */
+  .mixer-card {
+    margin-top: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    backdrop-filter: blur(10px);
+  }
+  .mixer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .strip {
+    background: var(--panel-alt);
+    border: 1px solid rgba(147, 197, 253, 0.18);
+    border-radius: 10px;
+    padding: 10px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+  .strip h3 { margin: 0; font-size: 0.78rem; color: var(--gold-bright); text-align: center; }
+  .strip-btns { display: flex; gap: 6px; }
+  .strip-btns button { padding: 2px 9px; font-size: 0.72rem; font-weight: 700; }
+  .strip-btns button.mute-on { background: rgba(244, 63, 94, 0.35); border-color: #fb7185; color: #ffe4e6; }
+  .strip-btns button.solo-on { background: rgba(250, 204, 21, 0.35); border-color: #facc15; color: #fef08a; }
+  .fader-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 114px;
+    width: 100%;
+  }
+  .fader-wrap {
+    width: 34px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fader-wrap input[type="range"] {
+    width: 104px;
+    transform: rotate(-90deg);
+    accent-color: var(--aurora);
+  }
+  .vu-meter {
+    width: 12px;
+    height: 104px;
+    background: rgba(2, 6, 23, 0.85);
+    border: 1px solid rgba(147, 197, 253, 0.25);
+    border-radius: 6px;
+    padding: 2px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .vu-fill {
+    width: 100%;
+    height: 0%;
+    border-radius: 4px;
+    background: linear-gradient(0deg, #38bdf8 0%, #6ee7b7 62%, #fde68a 86%, #fb7185 100%);
+    transition: height 0.05s linear;
+  }
+  .pan-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .pan-row input[type="range"] { flex: 1; }
+  .pan-val { font-family: monospace; color: var(--gold); min-width: 32px; text-align: right; }
+
   .fx-grid {
     margin-top: 10px;
     display: grid;
@@ -340,8 +418,8 @@
 <div class="wrap">
   <header>
     <div class="title-block">
-      <h1>✦ Winter Solstice 26 Celestial · Hybrid Choir, Grain &amp; FM Synthesizer (v9)</h1>
-      <p>Gabor Formant Choir · Shimmer Grain Cloud · 2-Op Celestial FM Harp/Bells · Studio FX · 51 Presets</p>
+      <h1>✦ Winter Solstice 26 Celestial · Hybrid Choir, Grain &amp; FM Synthesizer (v10)</h1>
+      <p>Gabor Formant Choir · Shimmer Grain Cloud · 2-Op Celestial FM Harp/Bells · 4-Ch Stereo Mixer · 51 Presets</p>
     </div>
     <div class="toolbar">
       <span class="status-pill"><span id="midi-dot" class="dot"></span><span id="midi-label">MIDI: Checking</span></span>
@@ -496,6 +574,71 @@
     </div>
   </div>
 
+  <!-- 3-Engine Celestial Mixer with Live VU Meters -->
+  <div class="mixer-card">
+    <div class="card-head">
+      <h2>3-Engine Celestial Mixer · Level, Stereo Pan, Mute, Solo &amp; Live VU</h2>
+      <div class="preset-group">
+        <span class="status-pill" id="mix-status">Live: Choir + Grain + FM</span>
+        <button id="mix-reset-btn">Reset Mute / Solo / Pan</button>
+      </div>
+    </div>
+    <div class="mixer-grid">
+      <div class="strip">
+        <h3>Ch 1 · Formant Choir</h3>
+        <div class="strip-btns">
+          <button id="mute-a" data-ch="a">M</button>
+          <button id="solo-a" data-ch="a">S</button>
+        </div>
+        <div class="fader-stage">
+          <div class="fader-wrap"><input id="mix-fmix" type="range" min="0" max="100" step="1" value="84" /></div>
+          <div class="vu-meter"><div class="vu-fill" id="vu-a"></div></div>
+        </div>
+        <div class="knob-val" id="mixval-fmix">84%</div>
+        <div class="pan-row"><span>L</span><input id="pan-a" type="range" min="-1" max="1" step="0.05" value="-0.15" /><span>R</span><span class="pan-val" id="panval-a">L15</span></div>
+      </div>
+
+      <div class="strip">
+        <h3>Ch 2 · Grain Cloud</h3>
+        <div class="strip-btns">
+          <button id="mute-b" data-ch="b">M</button>
+          <button id="solo-b" data-ch="b">S</button>
+        </div>
+        <div class="fader-stage">
+          <div class="fader-wrap"><input id="mix-gmix" type="range" min="0" max="100" step="1" value="92" /></div>
+          <div class="vu-meter"><div class="vu-fill" id="vu-b"></div></div>
+        </div>
+        <div class="knob-val" id="mixval-gmix">92%</div>
+        <div class="pan-row"><span>L</span><input id="pan-b" type="range" min="-1" max="1" step="0.05" value="0.15" /><span>R</span><span class="pan-val" id="panval-b">R15</span></div>
+      </div>
+
+      <div class="strip">
+        <h3>Ch 3 · FM Harp &amp; Bells</h3>
+        <div class="strip-btns">
+          <button id="mute-c" data-ch="c">M</button>
+          <button id="solo-c" data-ch="c">S</button>
+        </div>
+        <div class="fader-stage">
+          <div class="fader-wrap"><input id="mix-fmMix" type="range" min="0" max="100" step="1" value="78" /></div>
+          <div class="vu-meter"><div class="vu-fill" id="vu-c"></div></div>
+        </div>
+        <div class="knob-val" id="mixval-fmMix">78%</div>
+        <div class="pan-row"><span>L</span><input id="pan-c" type="range" min="-1" max="1" step="0.05" value="0" /><span>R</span><span class="pan-val" id="panval-c">C</span></div>
+      </div>
+
+      <div class="strip">
+        <h3>Master Celestial Bus</h3>
+        <div class="strip-btns"><span style="font-size:0.7rem;color:var(--aurora);padding:2px 0">Limiter Active</span></div>
+        <div class="fader-stage">
+          <div class="fader-wrap"><input id="mix-master" type="range" min="0" max="100" step="1" value="74" /></div>
+          <div class="vu-meter"><div class="vu-fill" id="vu-m"></div></div>
+        </div>
+        <div class="knob-val" id="mixval-master">74%</div>
+        <div class="pan-row" style="justify-content:center"><span>Stereo Master Out</span></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Studio FX & Sequencer -->
   <div class="fx-grid">
     <div class="card">
@@ -552,8 +695,8 @@
     <div id="piano"></div>
   </div>
 </div>
-<!-- === PART 1 OF 3 END === -->
-<!-- === PART 2 OF 3 START === -->
+<!-- === V10 PART 1 OF 3 END === -->
+<!-- === V10 PART 2 OF 3 START === -->
 <script id="boot-state" type="application/json">
 {
   "vowel": 2.8, "fshift": 1.04, "fq": 9.2, "fmix": 84,
@@ -564,6 +707,9 @@
   "reverb": 74, "master": 74, "hold": false, "baseOctave": 3,
   "arpOn": false, "arpMode": "updown", "arpOct": 2, "arpBpm": 108, "arpGate": 70,
   "seqDiv": 4, "ccMap": {},
+  "mixMute": {"a": false, "b": false, "c": false},
+  "mixSolo": {"a": false, "b": false, "c": false},
+  "mixPan": {"a": -0.15, "b": 0.15, "c": 0},
   "seq": [
     {"name": "Cmaj9", "notes": [48,55,62,64,67,71]},
     {"name": "Am9", "notes": [45,52,59,60,64,67]},
@@ -591,8 +737,12 @@
   const bootEl = document.getElementById('boot-state');
   const state = JSON.parse(bootEl ? bootEl.textContent : '{}');
   state.hold = false;
+  if (!state.mixMute) state.mixMute = { a: false, b: false, c: false };
+  if (!state.mixSolo) state.mixSolo = { a: false, b: false, c: false };
+  if (!state.mixPan) state.mixPan = { a: -0.15, b: 0.15, c: 0 };
 
-  let ctx = null, formantBus, grainBus, fmBus, dryBus, wetBus, masterGain, analyser, scriptNode;
+  let ctx = null, formantBus, grainBus, fmBus, dryBus, wetBus, masterGain, scriptNode;
+  let panA, panB, panC, analyser, analyserA, analyserB, analyserC;
   let filters = [], chorusLFO, chorusWetGain, delayL, delayR, delayFbL, delayFbR, delayWetGain;
   const voices = new Map(), held = new Set(), scopeSparkles = [];
   let isRec = false, recL = [], recR = [], recT0 = 0, recInt = null;
@@ -627,7 +777,7 @@
     }
   }
 
-  // --- Web Audio Engine ---
+  // --- Web Audio Engine (v10: 3-Channel Stereo Panners + Per-Channel VU Analysers) ---
   function makeGaussianBuffer(sr) {
     const len = sr * 2, buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
@@ -648,6 +798,11 @@
     return buf;
   }
 
+  function getChannelActive(ch) {
+    const anySolo = state.mixSolo.a || state.mixSolo.b || state.mixSolo.c;
+    return anySolo ? !!state.mixSolo[ch] : !state.mixMute[ch];
+  }
+
   function initAudio() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -657,16 +812,24 @@
       dryBus = ctx.createGain();
       wetBus = ctx.createGain();
       masterGain = ctx.createGain();
-      analyser = ctx.createAnalyser();
-      analyser.fftSize = 512;
 
-      formantBus.gain.value = state.fmix / 100;
-      grainBus.gain.value = state.gmix / 100;
-      fmBus.gain.value = state.fmMix / 100;
+      analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+      analyserA = ctx.createAnalyser(); analyserA.fftSize = 256;
+      analyserB = ctx.createAnalyser(); analyserB.fftSize = 256;
+      analyserC = ctx.createAnalyser(); analyserC.fftSize = 256;
+
+      panA = ctx.createStereoPanner(); panA.pan.value = state.mixPan.a;
+      panB = ctx.createStereoPanner(); panB.pan.value = state.mixPan.b;
+      panC = ctx.createStereoPanner(); panC.pan.value = state.mixPan.c;
+
+      formantBus.gain.value = getChannelActive('a') ? state.fmix / 100 : 0;
+      grainBus.gain.value = getChannelActive('b') ? state.gmix / 100 : 0;
+      fmBus.gain.value = getChannelActive('c') ? state.fmMix / 100 : 0;
       wetBus.gain.value = state.reverb / 100;
       dryBus.gain.value = 1 - (state.reverb / 100) * 0.4;
       masterGain.gain.value = (state.master / 100) * 0.52;
 
+      const choirOut = ctx.createGain();
       const sumBus = ctx.createGain();
       const v0 = VOWELS[Math.round(state.vowel)] || VOWELS[3];
       filters = [0, 1, 2].map(idx => {
@@ -678,17 +841,29 @@
         g.gain.value = [1.0, 0.78, 0.55][idx];
         formantBus.connect(bp);
         bp.connect(g);
-        g.connect(sumBus);
+        g.connect(choirOut);
         return bp;
       });
 
       const formantDry = ctx.createGain();
       formantDry.gain.value = 0.22;
       formantBus.connect(formantDry);
-      formantDry.connect(sumBus);
+      formantDry.connect(choirOut);
 
-      grainBus.connect(sumBus);
-      fmBus.connect(sumBus);
+      // Ch 1 (Choir) -> Analyser A -> Pan A -> Sum
+      choirOut.connect(analyserA);
+      choirOut.connect(panA);
+      panA.connect(sumBus);
+
+      // Ch 2 (Grain Cloud) -> Analyser B -> Pan B -> Sum
+      grainBus.connect(analyserB);
+      grainBus.connect(panB);
+      panB.connect(sumBus);
+
+      // Ch 3 (FM Harp/Bells) -> Analyser C -> Pan C -> Sum
+      fmBus.connect(analyserC);
+      fmBus.connect(panC);
+      panC.connect(sumBus);
 
       // Stereo Chorus
       const chorusDelay = ctx.createDelay(0.05);
@@ -921,9 +1096,40 @@
     document.getElementById('notes-readout').textContent =
       arr.length ? `Active Notes: ${arr.map(m2n).join(' · ')}` : 'Active Notes: None';
   }
-<!-- === PART 2 OF 3 END === -->
-<!-- === PART 3 OF 3 START === -->
-  // --- Parameter & Rotary Knob Binding ---
+<!-- === V10 PART 2 OF 3 END === -->
+<!-- === V10 PART 3 OF 3 START === -->
+  // --- Parameter, Rotary Knob & 4-Ch Mixer Binding ---
+  function fmtPan(v) {
+    if (Math.abs(v) < 0.02) return 'C';
+    return v < 0 ? `L${Math.round(Math.abs(v) * 100)}` : `R${Math.round(v * 100)}`;
+  }
+
+  function updateMixerUI() {
+    const activeA = getChannelActive('a');
+    const activeB = getChannelActive('b');
+    const activeC = getChannelActive('c');
+
+    if (formantBus) formantBus.gain.value = activeA ? state.fmix / 100 : 0;
+    if (grainBus) grainBus.gain.value = activeB ? state.gmix / 100 : 0;
+    if (fmBus) fmBus.gain.value = activeC ? state.fmMix / 100 : 0;
+
+    if (panA) panA.pan.value = state.mixPan.a;
+    if (panB) panB.pan.value = state.mixPan.b;
+    if (panC) panC.pan.value = state.mixPan.c;
+
+    ['a', 'b', 'c'].forEach(ch => {
+      document.getElementById(`mute-${ch}`).classList.toggle('mute-on', !!state.mixMute[ch]);
+      document.getElementById(`solo-${ch}`).classList.toggle('solo-on', !!state.mixSolo[ch]);
+      const pSlider = document.getElementById(`pan-${ch}`);
+      const pVal = document.getElementById(`panval-${ch}`);
+      if (pSlider) pSlider.value = state.mixPan[ch];
+      if (pVal) pVal.textContent = fmtPan(state.mixPan[ch]);
+    });
+
+    const live = ['Choir', 'Grain', 'FM'].filter((_, i) => [activeA, activeB, activeC][i]);
+    document.getElementById('mix-status').textContent = live.length ? `Live: ${live.join(' + ')}` : 'All Muted';
+  }
+
   const PARAM_HANDLERS = {
     vowel: { fmt: v => v.toFixed(2), fn: v => {
       const i = Math.round(v);
@@ -932,16 +1138,31 @@
     }},
     fshift: { fmt: v => `${v.toFixed(2)}×` },
     fq: { fmt: v => v.toFixed(1), fn: v => filters.forEach(f => f.Q.value = v) },
-    fmix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (formantBus) formantBus.gain.value = v / 100; } },
+    fmix: { fmt: v => `${Math.round(v)}%`, fn: v => {
+      const mf = document.getElementById('mix-fmix'), mv = document.getElementById('mixval-fmix');
+      if (mf) mf.value = v;
+      if (mv) mv.textContent = `${Math.round(v)}%`;
+      updateMixerUI();
+    }},
     lfoRate: { fmt: v => `${v.toFixed(2)} Hz` },
     lfoDepth: { fmt: v => v.toFixed(2) },
     gsigma: { fmt: v => `${Math.round(v)} ms`, fn: () => document.getElementById('grain-readout').textContent = `σ = ${Math.round(state.gsigma)} ms · ${Math.round(state.gdensity)}/s` },
     gdensity: { fmt: v => `${Math.round(v)} /s`, fn: () => document.getElementById('grain-readout').textContent = `σ = ${Math.round(state.gsigma)} ms · ${Math.round(state.gdensity)}/s` },
     gdetune: { fmt: v => `${Math.round(v)}c` },
-    gmix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (grainBus) grainBus.gain.value = v / 100; } },
+    gmix: { fmt: v => `${Math.round(v)}%`, fn: v => {
+      const mf = document.getElementById('mix-gmix'), mv = document.getElementById('mixval-gmix');
+      if (mf) mf.value = v;
+      if (mv) mv.textContent = `${Math.round(v)}%`;
+      updateMixerUI();
+    }},
     fmIndex: { fmt: v => `${Math.round(v)} Hz` },
     fmDecay: { fmt: v => `${v.toFixed(2)} s` },
-    fmMix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (fmBus) fmBus.gain.value = v / 100; } },
+    fmMix: { fmt: v => `${Math.round(v)}%`, fn: v => {
+      const mf = document.getElementById('mix-fmMix'), mv = document.getElementById('mixval-fmMix');
+      if (mf) mf.value = v;
+      if (mv) mv.textContent = `${Math.round(v)}%`;
+      updateMixerUI();
+    }},
     fmBright: { fmt: v => `${Math.round(v)}%` },
     chorusRate: { fmt: v => `${v.toFixed(2)} Hz`, fn: v => { if (chorusLFO) chorusLFO.frequency.value = v; } },
     chorusMix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (chorusWetGain) chorusWetGain.gain.value = (v / 100) * 0.65; } },
@@ -949,7 +1170,12 @@
     delayFb: { fmt: v => `${Math.round(v)}%`, fn: v => { if (delayFbL && delayFbR) { delayFbL.gain.value = v / 100; delayFbR.gain.value = v / 100; } } },
     delayMix: { fmt: v => `${Math.round(v)}%`, fn: v => { if (delayWetGain) delayWetGain.gain.value = (v / 100) * 0.75; } },
     reverb: { fmt: v => `${Math.round(v)}%`, fn: v => { if (wetBus) { wetBus.gain.value = v/100; dryBus.gain.value = 1 - (v/100)*0.4; } } },
-    master: { fmt: v => `${Math.round(v)}%`, fn: v => { if (masterGain) masterGain.gain.value = (v/100)*0.52; } },
+    master: { fmt: v => `${Math.round(v)}%`, fn: v => {
+      if (masterGain) masterGain.gain.value = (v/100)*0.52;
+      const mf = document.getElementById('mix-master'), mv = document.getElementById('mixval-master');
+      if (mf) mf.value = v;
+      if (mv) mv.textContent = `${Math.round(v)}%`;
+    }},
     arpBpm: { fmt: v => `${Math.round(v)} BPM`, fn: () => { restartArp(); if (seqPlaying) restartSeq(); } },
     arpGate: { fmt: v => `${Math.round(v)}%` }
   };
@@ -985,7 +1211,44 @@
     }
   }
 
-  document.querySelectorAll('input[type="range"]').forEach(el => el.addEventListener('input', () => setParam(el.id, parseFloat(el.value))));
+  document.querySelectorAll('input[type="range"]').forEach(el => {
+    if (el.id.startsWith('mix-') || el.id.startsWith('pan-')) return;
+    el.addEventListener('input', () => setParam(el.id, parseFloat(el.value)));
+  });
+
+  // Wire vertical mixer faders, pan sliders, Mute, Solo & Reset
+  [['fmix', 'mix-fmix'], ['gmix', 'mix-gmix'], ['fmMix', 'mix-fmMix'], ['master', 'mix-master']].forEach(([param, faderId]) => {
+    const fader = document.getElementById(faderId);
+    fader.addEventListener('input', () => setParam(param, parseFloat(fader.value)));
+    fader.addEventListener('dblclick', () => setParam(param, 80));
+  });
+
+  ['a', 'b', 'c'].forEach(ch => {
+    document.getElementById(`mute-${ch}`).onclick = () => {
+      state.mixMute[ch] = !state.mixMute[ch];
+      updateMixerUI();
+    };
+    document.getElementById(`solo-${ch}`).onclick = () => {
+      state.mixSolo[ch] = !state.mixSolo[ch];
+      updateMixerUI();
+    };
+    const pSlider = document.getElementById(`pan-${ch}`);
+    pSlider.addEventListener('input', () => {
+      state.mixPan[ch] = parseFloat(pSlider.value);
+      updateMixerUI();
+    });
+    pSlider.addEventListener('dblclick', () => {
+      state.mixPan[ch] = 0;
+      updateMixerUI();
+    });
+  });
+
+  document.getElementById('mix-reset-btn').onclick = () => {
+    state.mixMute = { a: false, b: false, c: false };
+    state.mixSolo = { a: false, b: false, c: false };
+    state.mixPan = { a: -0.15, b: 0.15, c: 0 };
+    updateMixerUI();
+  };
 
   document.querySelectorAll('.knob-unit').forEach(knob => {
     const id = knob.dataset.param, min = parseFloat(knob.dataset.min), max = parseFloat(knob.dataset.max);
@@ -1019,7 +1282,7 @@
     });
   });
 
-  // --- 51 Winter Solstice 26 Celestial Presets (v9 Tuned) ---
+  // --- 51 Winter Solstice 26 Celestial Presets ---
   const P51 = [
     ["00. ✦ Solstice 26 Cosmic","Solstice 26 Bonus",2.80,1.04,9.2,84,true,0.11,1.85,78,46,18,92,"halo",3,360,2.65,78,2,76,54,480,56,44,74,false,"updown",108],
     ["01. Seraphim Choir & Harp","Choir & Harp",0,1.0,8.5,78,true,0.24,1.6,42,28,14,60,"octave",2,220,1.45,55,1,65,35,360,42,30,48,false,"up",112],
@@ -1203,7 +1466,7 @@
     if (bootTag) bootTag.textContent = JSON.stringify(state);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' }));
-    a.download = `winter-solstice-26-celestial-v9-${Date.now()}.html`;
+    a.download = `winter-solstice-26-celestial-v10-${Date.now()}.html`;
     a.click();
   });
 
@@ -1228,13 +1491,13 @@
     document.querySelectorAll('#fm-ratios button').forEach(b => b.classList.toggle('active', +b.dataset.r === state.fmRatio));
     document.getElementById('fm-readout').textContent = `Ratio ${state.fmRatio}× · ${state.fmOct === 0.5 ? '-1 Oct' : (state.fmOct === 2 ? '+1 Oct' : 'Unison')}`;
 
-    updateCCTags(); renderSeq(); restartArp(); if (seqPlaying) restartSeq();
+    updateMixerUI(); updateCCTags(); renderSeq(); restartArp(); if (seqPlaying) restartSeq();
   }
 
   document.getElementById('save-json').addEventListener('click', () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ synth: 'WinterSolstice26CelestialV9', state }, null, 2)], { type: 'application/json' }));
-    a.download = `solstice-26-celestial-v9-patch-${Date.now()}.json`; a.click();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ synth: 'WinterSolstice26CelestialV10', state }, null, 2)], { type: 'application/json' }));
+    a.download = `solstice-26-celestial-v10-patch-${Date.now()}.json`; a.click();
   });
   document.getElementById('load-json').addEventListener('click', () => document.getElementById('json-file').click());
   document.getElementById('json-file').addEventListener('change', e => {
@@ -1274,7 +1537,7 @@
           v.setInt16(p, l < 0 ? l * 0x8000 : l * 0x7FFF, true); v.setInt16(p + 2, r < 0 ? r * 0x8000 : r * 0x7FFF, true); p += 4;
         }
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([v], { type: 'audio/wav' }));
-        a.download = `winter-solstice-26-celestial-v9-${Date.now()}.wav`; a.click();
+        a.download = `winter-solstice-26-celestial-v10-${Date.now()}.wav`; a.click();
       }
       document.getElementById('rec-timer').textContent = '00:00.0';
     }
@@ -1394,6 +1657,18 @@
   document.getElementById('arpMode').onchange = e => { state.arpMode = e.target.value; arpStep = 0; };
   document.getElementById('arpOct').onchange = e => { state.arpOct = parseInt(e.target.value, 10); arpStep = 0; };
 
+  function getRmsPercent(an, boost = 320) {
+    if (!an) return 0;
+    const buf = new Uint8Array(an.fftSize);
+    an.getByteTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const s = (buf[i] - 128) / 128;
+      sum += s * s;
+    }
+    return Math.min(100, Math.sqrt(sum / buf.length) * boost);
+  }
+
   const canvas = document.getElementById('scope'), c2d = canvas.getContext('2d');
   function loop(now) {
     const dt = (now - lastT) / 1000; lastT = now; drawSky(now);
@@ -1408,6 +1683,12 @@
     const i0 = Math.floor(ev), i1 = Math.min(4, i0 + 1), fr = ev - i0;
     const freqs = [0,1,2].map(k => (VOWELS[i0].f[k]*(1-fr) + VOWELS[i1].f[k]*fr) * state.fshift);
     if (ctx && filters.length === 3) freqs.forEach((f, i) => filters[i].frequency.setTargetAtTime(f, ctx.currentTime, 0.03));
+
+    // Update 4-channel live VU meters
+    document.getElementById('vu-a').style.height = `${getRmsPercent(analyserA, 380)}%`;
+    document.getElementById('vu-b').style.height = `${getRmsPercent(analyserB, 420)}%`;
+    document.getElementById('vu-c').style.height = `${getRmsPercent(analyserC, 380)}%`;
+    document.getElementById('vu-m').style.height = `${getRmsPercent(analyser, 320)}%`;
 
     const w = canvas.width, h = canvas.height; c2d.clearRect(0, 0, w, h);
     if (analyser) {
@@ -1447,4 +1728,4 @@
 </script>
 </body>
 </html>
-<!-- === PART 3 OF 3 END === -->
+<!-- === V10 PART 3 OF 3 END === -->
